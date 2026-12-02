@@ -10,12 +10,14 @@ Never use anyone's main wallet. These hold Sepolia test ETH only.
 
 | Role in the demo | MetaMask account name | Needs Sepolia ETH? | Why |
 |---|---|---|---|
-| Owner (deploys the contract, approves members) | `SoleClaim Owner` (your existing Sepolia account is fine) | Yes, about 0.05 | Pays for the deployment |
-| Northgate Capital (lender A) | `SC Northgate` | Yes, about 0.05 | Sends pledges and releases in the demo |
-| Elm Street Credit (lender B) | `SC Elm Street` | Yes, about 0.05 | Sends the blocked second pledge |
+| Owner (deploys the contract, approves members) | `SoleClaim Owner` (your existing Sepolia account is fine) | A little: 0.01 is plenty | Pays for the deployment (about 2.6M gas) |
+| Northgate Capital (lender A) | `SC Northgate` | 0.01–0.02 | Sends pledges and releases in the demo |
+| Elm Street Credit (lender B) | `SC Elm Street` | 0.01–0.02 | Sends the blocked second pledge |
 
-Send the test ETH from your funded account to `SC Northgate` and `SC Elm Street` in MetaMask. Each demo run costs
-them a tiny amount of test ETH (three transactions of about 60,000–150,000 gas).
+No faucet needed if one account already has SepoliaETH: in MetaMask (on Sepolia) use **Send** and pick the other
+account under "Your accounts". Costs depend on Sepolia's gas price: on 2 Dec 2026 it was close to zero, but on a
+busy day (10–30 gwei) deploying costs about 0.03–0.08 and one demo run about 0.004–0.011. If MetaMask shows a high
+fee, wait and try later. Faucets if you need more: Google Cloud Web3, Alchemy, QuickNode, Infura, Chainlink.
 
 No borrower wallets are needed: on the website, each visitor's browser makes a throwaway borrower key for that run
 and signs consent itself, which is how "the borrower approves on its own device" works.
