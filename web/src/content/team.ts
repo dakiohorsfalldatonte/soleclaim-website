@@ -40,6 +40,7 @@ export const team: Member[] = [
     name: "Maxime Moscatelli",
     role: "Research",
     focus: "The research dossier: the fraud cases, the market and the competitors.",
+    photo: "/team/maxime.jpg",
   },
   {
     id: "pranavi",

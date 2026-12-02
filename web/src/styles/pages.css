@@ -1081,3 +1081,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.person h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 460px) {
+  .person {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
