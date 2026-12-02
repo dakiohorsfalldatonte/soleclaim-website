@@ -4,6 +4,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Cite, SourcesSection, numberer } from "../components/Sources";
 import { howSources } from "../content/sources";
 import { contractAddress, explorer, shortHex } from "../lib/chain";
+import { VERIFIED_SOURCE } from "../config";
 
 const trustSources = howSources.filter((s) => ["edpb", "ico", "rfc9497", "ethbeat"].includes(s.id));
 const n = numberer(trustSources);
@@ -15,7 +16,7 @@ const commitments = [
   },
   {
     title: "Anyone can verify the register",
-    body: "The source code is published and verified on Etherscan, and the whole history is readable by anyone with a free call. No single party can rewrite it without a public trace.",
+    body: "The source code is published and independently verified: an exact match on Sourcify, and verified on Blockscout. The whole history is readable by anyone with a free call. No single party can rewrite it without a public trace.",
   },
   {
     title: "Lenders' data stays with lenders",
@@ -73,6 +74,13 @@ export default function Trust() {
               </a>
             ) : (
               <span>awaiting deployment</span>
+            )}
+            {VERIFIED_SOURCE && (
+              <>
+                {" "}· Verified source:{" "}
+                <a href={VERIFIED_SOURCE.sourcify} target="_blank" rel="noreferrer">Sourcify ↗</a>{" "}·{" "}
+                <a href={VERIFIED_SOURCE.blockscout} target="_blank" rel="noreferrer">Blockscout ↗</a>
+              </>
             )}
             . <Link to="/how-it-works">Read the method and the contract rules</Link>.
           </p>

@@ -12,7 +12,7 @@ collateral from being pledged to two lenders. IB99W0 Blockchain & DLT, Warwick B
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`contracts/`](contracts) | `SoleClaimRegistry.sol` plus Hardhat tests | Done, 17 tests passing |
+| [`contracts/`](contracts) | `SoleClaimRegistry.sol` plus Hardhat tests. Live on Sepolia at `0x8ae8ed66f79ca5a8668b34760a6b279b82b480cb`, source verified (Sourcify exact match, Blockscout) | Done, 17 tests passing |
 | [`docs/DEPLOY-REMIX.md`](docs/DEPLOY-REMIX.md) | Step-by-step Sepolia deployment with Remix + MetaMask | Ready for the team |
 | [`brand/`](brand) | Logo mark as SVG (dark and light backgrounds) and PNG | Done |
 | [`planning/`](planning) | Website plan and competitor research | Done |

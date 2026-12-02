@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Mark, Wordmark } from "./Mark";
 import { contractAddress, explorer, isLocal, shortHex } from "../lib/chain";
+import { VERIFIED_SOURCE } from "../config";
 
 const NAV = [
   { to: "/how-it-works", label: "How it works" },
@@ -99,6 +100,9 @@ function Footer() {
                   <span className="muted">Contract: awaiting deployment</span>
                 )}
               </li>
+              {VERIFIED_SOURCE && (
+                <li><a href={VERIFIED_SOURCE.blockscout} target="_blank" rel="noreferrer">Verified source code ↗</a></li>
+              )}
               <li><a href="https://sepolia.etherscan.io" target="_blank" rel="noreferrer">Sepolia Etherscan ↗</a></li>
             </ul>
           </div>
