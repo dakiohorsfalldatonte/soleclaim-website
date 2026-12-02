@@ -15,7 +15,7 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { hardhat, sepolia } from "viem/chains";
-import { registryAbi } from "../../src/lib/abi";
+import { registryAbi } from "../../src/lib/abi.js";
 
 export type LenderId = "northgate" | "elmstreet";
 
