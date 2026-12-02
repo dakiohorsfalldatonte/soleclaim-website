@@ -28,9 +28,11 @@ function config() {
     env("RPC_URL") || (local ? "http://127.0.0.1:8545" : env("SEPOLIA_RPC_URL") || "https://ethereum-sepolia-rpc.publicnode.com");
   // Group 5's Sepolia deployment (public); env vars override it.
   const contract = env("CONTRACT_ADDRESS") || env("VITE_CONTRACT_ADDRESS") || (local ? "" : "0x8ae8ed66f79ca5a8668b34760a6b279b82b480cb");
+  // MetaMask exports private keys without the 0x prefix; accept both forms.
+  const key = (k: string) => (k && !k.startsWith("0x") ? `0x${k}` : k);
   const keys: Record<LenderId, string> = {
-    northgate: env("NORTHGATE_PRIVATE_KEY"),
-    elmstreet: env("ELMSTREET_PRIVATE_KEY"),
+    northgate: key(env("NORTHGATE_PRIVATE_KEY")),
+    elmstreet: key(env("ELMSTREET_PRIVATE_KEY")),
   };
   const ok = isAddress(contract) && Object.values(keys).every((k) => /^0x[0-9a-fA-F]{64}$/.test(k));
   return { chain, rpc, contract: contract as Address, keys, ok };

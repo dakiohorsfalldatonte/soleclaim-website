@@ -1,0 +1,7 @@
+# Never upload local-only settings or build output to Vercel.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+.vercel
