@@ -40,6 +40,7 @@ export const team: Member[] = [
     name: "Maxime Moscatelli",
     role: "Research",
     focus: "The research dossier: the fraud cases, the market and the competitors.",
+    bio: "Finance graduate (ESCP) and MSc FinTech student at Warwick Business School, focused on asset management. He co-authored the business plan behind a €60M+ bank fundraising for PE-backed hotel acquisitions at SAS Méridia, built forecasting models for a ~45-hotel portfolio at Travel + Leisure, and co-founded a family real estate company.",
     photo: "/team/maxime.jpg",
   },
   {
