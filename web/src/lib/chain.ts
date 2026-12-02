@@ -1,19 +1,27 @@
 import { createPublicClient, fallback, http, isAddress, type Address } from "viem";
-import { sepolia } from "viem/chains";
-import { CONTRACT_ADDRESS, EXPLORER, RPC_URLS } from "../config";
+import { hardhat, sepolia } from "viem/chains";
+import { CHAIN_NAME, CONTRACT_ADDRESS, EXPLORER, RPC_URLS } from "../config";
 import { registryAbi } from "./abi";
 
+export const isLocal = CHAIN_NAME === "local";
+export const chain = isLocal ? hardhat : sepolia;
+
 export const publicClient = createPublicClient({
-  chain: sepolia,
-  transport: fallback(RPC_URLS.map((url) => http(url, { timeout: 8_000, retryCount: 1 }))),
+  chain,
+  pollingInterval: isLocal ? 500 : 3_000,
+  transport: isLocal
+    ? http(`${typeof window === "undefined" ? "http://127.0.0.1:5173" : window.location.origin}/rpc`)
+    : fallback(RPC_URLS.map((url) => http(url, { timeout: 8_000, retryCount: 1 }))),
 });
 
 export const contractAddress: Address | null = isAddress(CONTRACT_ADDRESS) ? (CONTRACT_ADDRESS as Address) : null;
 
+export const networkLabel = isLocal ? "Local test chain" : "Sepolia";
+
 export const explorer = {
-  address: (a: string) => `${EXPLORER}/address/${a}`,
-  tx: (h: string) => `${EXPLORER}/tx/${h}`,
-  block: (n: bigint | number) => `${EXPLORER}/block/${n.toString()}`,
+  address: (a: string) => (isLocal ? undefined : `${EXPLORER}/address/${a}`),
+  tx: (h: string) => (isLocal ? undefined : `${EXPLORER}/tx/${h}`),
+  block: (n: bigint | number) => (isLocal ? undefined : `${EXPLORER}/block/${n.toString()}`),
 };
 
 export function shortHex(h: string, head = 6, tail = 4) {

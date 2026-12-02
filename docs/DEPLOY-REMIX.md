@@ -11,12 +11,14 @@ Never use anyone's main wallet. These hold Sepolia test ETH only.
 | Role in the demo | MetaMask account name | Needs Sepolia ETH? | Why |
 |---|---|---|---|
 | Owner (deploys the contract, approves members) | `SoleClaim Owner` (your existing Sepolia account is fine) | Yes, about 0.05 | Pays for the deployment |
-| Northgate Capital (lender A) | `SC Northgate` | Yes, about 0.03 | Sends pledges in the demo |
-| Elm Street Credit (lender B) | `SC Elm Street` | Yes, about 0.03 | Sends the blocked second pledge |
-| Harbour Bridging (honest borrower) | `SC Harbour` | No | Only signs consent |
-| Brightwater (Victor, the fraudster) | `SC Brightwater` | No | Only signs consent |
+| Northgate Capital (lender A) | `SC Northgate` | Yes, about 0.05 | Sends pledges and releases in the demo |
+| Elm Street Credit (lender B) | `SC Elm Street` | Yes, about 0.05 | Sends the blocked second pledge |
 
-Send the test ETH from your funded account to `SC Northgate` and `SC Elm Street` in MetaMask.
+Send the test ETH from your funded account to `SC Northgate` and `SC Elm Street` in MetaMask. Each demo run costs
+them a tiny amount of test ETH (three transactions of about 60,000–150,000 gas).
+
+No borrower wallets are needed: on the website, each visitor's browser makes a throwaway borrower key for that run
+and signs consent itself, which is how "the borrower approves on its own device" works.
 
 ## 1. Open the contract in Remix
 
@@ -53,7 +55,8 @@ Deploy & run transactions tab:
 Expand the deployed contract in Remix:
 
 - `approvedLender` with the Northgate address → `true`
-- `approvedLender` with the Harbour address → `false`
+- `approvedLender` with the Elm Street address → `true`
+- `approvedLender` with the Owner address → `false`
 - `totalSealed` → `0`
 - `owner` → the SoleClaim Owner address
 
@@ -71,11 +74,10 @@ Option B: in Remix, right-click the file → **Flatten**, then on Etherscan use 
 ## 6. Send these to Claude (public information only)
 
 - Contract address and the deployment transaction hash
-- The four public addresses: Northgate, Elm Street, Harbour, Brightwater
+- The two public lender addresses: Northgate and Elm Street
 
-**Never send private keys or seed phrases** to anyone, in chat or in this repo. Later, the two lender keys and two
-borrower keys go into Vercel as environment secrets. You paste them into Vercel yourselves (instructions will come
-with the relayer).
+**Never send private keys or seed phrases** to anyone, in chat or in this repo. The two lender keys go into Vercel
+as environment secrets, which you paste in yourselves: see [VERCEL-SETUP.md](VERCEL-SETUP.md).
 
 ## 7. After deployment
 

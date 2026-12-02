@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { contractAddress, explorer, publicClient, readTotals, shortHex, type RegistryTotals } from "../lib/chain";
+import { contractAddress, explorer, networkLabel, publicClient, readTotals, shortHex, type RegistryTotals } from "../lib/chain";
 
 type State =
   | { status: "loading" }
@@ -49,13 +49,13 @@ export function LiveCard() {
         {state.status === "error" ? (
           <span className="pill warn"><span className="dot" /> Chain unreachable</span>
         ) : (
-          <span className="pill ok"><span className={`dot${ok ? " live" : ""}`} /> {ok ? "Live on Sepolia" : "Connecting"}</span>
+          <span className="pill ok"><span className={`dot${ok ? " live" : ""}`} /> {ok ? `Live on ${networkLabel}` : "Connecting"}</span>
         )}
       </div>
 
       <dl className="live-rows">
         <div className="live-row">
-          <dt>Latest Sepolia block</dt>
+          <dt>Latest {networkLabel} block</dt>
           <dd className="num">
             {ok ? (
               <a href={explorer.block(state.block)} target="_blank" rel="noreferrer">

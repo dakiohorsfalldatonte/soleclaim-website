@@ -1,0 +1,57 @@
+# Putting the website live on Vercel
+
+Do this after the contract is deployed on Sepolia ([DEPLOY-REMIX.md](DEPLOY-REMIX.md)). About 10 minutes.
+The site is a static Vite app plus three small serverless functions in `web/api/` (the demo relayer).
+
+## 1. Import the private repo
+
+1. Sign in at <https://vercel.com> and choose **Add New… → Project**.
+2. Connect GitHub if asked, and give Vercel access to **`dakiohorsfalldatonte/soleclaim-website`** only.
+3. Import it with these settings:
+   - **Root Directory:** `web`
+   - **Framework Preset:** Vite (detected automatically)
+   - Build command `npm run build`, output `dist` (the defaults)
+
+## 2. Environment variables
+
+In **Settings → Environment Variables**, add these for *Production* (and *Preview* if you want preview links to
+work too):
+
+| Name | Value | Secret? |
+|---|---|---|
+| `VITE_CONTRACT_ADDRESS` | The deployed contract address (`0x…`) | No, it's public |
+| `CONTRACT_ADDRESS` | The same address | No |
+| `NORTHGATE_PRIVATE_KEY` | Private key of the `SC Northgate` MetaMask account | **Yes: tick "Sensitive"** |
+| `ELMSTREET_PRIVATE_KEY` | Private key of the `SC Elm Street` MetaMask account | **Yes: tick "Sensitive"** |
+| `RPC_URL` | Optional. A private Sepolia RPC (e.g. Alchemy) if the public one is slow | Treat as secret |
+
+To copy a key from MetaMask: select the account → ⋮ → **Account details** → **Show private key**. Only ever do this
+for the two demo lender accounts, which hold Sepolia test ETH and nothing else. Paste the key straight into Vercel,
+never into chat, email, or any file in this repo.
+
+Leave `VITE_CHAIN` and `CHAIN` **unset** in Vercel. (They are only for local testing against a Hardhat node.)
+
+## 3. Deploy and check
+
+1. Click **Deploy** (or **Redeploy** after adding the variables, since `VITE_` values are baked in at build time).
+2. Open `https://<your-project>.vercel.app/api/status`. You should see `"configured": true, "ready": true` and both
+   lenders with `"approved": true`.
+3. Open the site's **Live demo** page and run all four steps. Each transaction links to Sepolia Etherscan.
+
+## 4. Before 10 December
+
+- Top up `SC Northgate` and `SC Elm Street` if their balance (shown in `/api/status`) drops below about 0.01 ETH.
+  Below 0.002 ETH the demo pauses itself and says so.
+- The relayer limits each visitor to 12 transactions per 10 minutes (about four full runs). This limit is per
+  server instance, so it's a brake, not a wall.
+- To change anything, push to `main` and Vercel redeploys automatically.
+
+## Testing locally without Sepolia
+
+`web/.env.local` (git-ignored) can point the site at a local Hardhat node:
+
+```bash
+cd contracts && npx hardhat node                 # terminal 1
+cd contracts && npx hardhat build && node scripts/deploy-local.mjs   # terminal 2: prints the local address
+cd web && npm run dev                             # with VITE_CHAIN=local and CHAIN=local in .env.local
+```

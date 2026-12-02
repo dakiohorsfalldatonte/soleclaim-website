@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Mark, Wordmark } from "./Mark";
-import { contractAddress, explorer, shortHex } from "../lib/chain";
+import { contractAddress, explorer, isLocal, shortHex } from "../lib/chain";
 
 const NAV = [
   { to: "/how-it-works", label: "How it works" },
@@ -17,7 +17,7 @@ function TestnetBar() {
     <div className="testnet-bar" role="note">
       <div className="container">
         <span>
-          <b>Testnet demo</b> · Ethereum Sepolia
+          <b>Testnet demo</b> · {isLocal ? "Local test chain" : "Ethereum Sepolia"}
         </span>
         <span>Fictional companies · no real money</span>
       </div>

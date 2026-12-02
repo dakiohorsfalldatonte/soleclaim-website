@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import Home from "./pages/Home";
+import Demo from "./pages/Demo";
 import Placeholder from "./pages/Placeholder";
 
 const soon = (eyebrow: string, title: string, summary: string) => <Placeholder eyebrow={eyebrow} title={title} summary={summary} />;
@@ -11,7 +12,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Home /> },
       { path: "/how-it-works", element: soon("How the check works", "The method, in full", "The exact inputs, the keyed hash, what goes on-chain, what never leaves the lender, and who sees what.") },
-      { path: "/demo", element: soon("Live demo", "Watch a double pledge get blocked", "Four fictional companies, four real Sepolia transactions, about a minute.") },
+      { path: "/demo", element: <Demo /> },
       { path: "/register", element: soon("Public register", "Every pledge, readable by anyone", "Every sealed pledge, blocked attempt and release, read straight from the chain.") },
       { path: "/pricing", element: soon("Pricing", "Open prices, unlimited registrations", "Lender plans from free to Enterprise, pay-per-check, and plans for auditors, loan buyers and bond issuers.") },
       { path: "/trust", element: soon("Trust & security", "What we do, and what we don't", "Privacy, honest limits, and why the contract can't be changed, not even by us.") },
