@@ -10,6 +10,7 @@ const NAV = [
   { to: "/pricing", label: "Pricing" },
   { to: "/trust", label: "Trust & security" },
   { to: "/investors", label: "Investors" },
+  { to: "/team", label: "Team" },
 ];
 
 function TestnetBar() {
@@ -82,6 +83,7 @@ function Footer() {
             <ul>
               <li><Link to="/trust">Trust &amp; security</Link></li>
               <li><Link to="/investors">Investors</Link></li>
+              <li><Link to="/team">Meet the team</Link></li>
               <li><Link to="/verify-deck">Verify our deck</Link></li>
             </ul>
           </div>

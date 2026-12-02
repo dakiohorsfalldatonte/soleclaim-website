@@ -186,6 +186,21 @@ export default function Investors() {
         </div>
       </section>
 
+      <section className="section band-light" aria-labelledby="team-h" style={{ paddingBottom: 24 }}>
+        <div className="container split">
+          <div className="section-head" style={{ marginBottom: 0 }}>
+            <span className="eyebrow">The team</span>
+            <h2 id="team-h" className="h2">Five people, three disciplines</h2>
+          </div>
+          <div className="reasons one-col">
+            <p><b>Design &amp; implementation.</b> Dakio Horsfall-Datonte and Ouwen Zhao: the technical design, the smart contract and this site.</p>
+            <p><b>Research.</b> Can Ciloglu (Spencer) and Maxime Moscatelli: the cases, the market and the competitors.</p>
+            <p><b>Branding &amp; design.</b> Pranavi: the logo and the look of the pitch.</p>
+            <p><Link to="/team">Meet the team →</Link></p>
+          </div>
+        </div>
+      </section>
+
       <section className="band-light" style={{ paddingBlock: 32 }}>
         <div className="container">
           <p className="muted small" style={{ maxWidth: "none" }}>

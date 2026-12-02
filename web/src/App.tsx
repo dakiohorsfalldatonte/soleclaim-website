@@ -8,6 +8,7 @@ import Register from "./pages/Register";
 import Trust from "./pages/Trust";
 import Investors from "./pages/Investors";
 import VerifyDeck from "./pages/VerifyDeck";
+import Team from "./pages/Team";
 import Placeholder from "./pages/Placeholder";
 
 const soon = (eyebrow: string, title: string, summary: string) => <Placeholder eyebrow={eyebrow} title={title} summary={summary} />;
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       { path: "/trust", element: <Trust /> },
       { path: "/investors", element: <Investors /> },
       { path: "/verify-deck", element: <VerifyDeck /> },
+      { path: "/team", element: <Team /> },
       { path: "*", element: soon("Not found", "This page doesn't exist", "Try the home page instead.") },
     ],
   },
