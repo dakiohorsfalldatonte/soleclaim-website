@@ -92,8 +92,12 @@ let cached: Store | null | undefined;
 /** The store, or null when production has no Redis connected yet. */
 export function store(): Store | null {
   if (cached !== undefined) return cached;
-  const url = env("KV_REST_API_URL") || env("UPSTASH_REDIS_REST_URL");
-  const token = env("KV_REST_API_TOKEN") || env("UPSTASH_REDIS_REST_TOKEN");
+  // Vercel's Upstash integration names the variables <PREFIX>_REST_API_URL / _TOKEN (KV_ by default,
+  // or a custom prefix chosen when connecting); Upstash's own console uses UPSTASH_REDIS_REST_*.
+  const prefix = ["KV", "UPSTASH_REDIS", ...Object.keys(process.env).filter((k) => k.endsWith("_REST_API_URL")).map((k) => k.slice(0, -"_REST_API_URL".length))]
+    .find((p) => env(`${p}_REST_API_URL`) && env(`${p}_REST_API_TOKEN`));
+  const url = prefix ? env(`${prefix}_REST_API_URL`) : env("UPSTASH_REDIS_REST_URL");
+  const token = prefix ? env(`${prefix}_REST_API_TOKEN`) : env("UPSTASH_REDIS_REST_TOKEN");
   if (url && token) cached = redisStore(url, token);
   else if (env("CHAIN") === "local" || env("ALLOW_MEMORY_STORE") === "1") cached = memoryStore();
   else cached = null;
