@@ -296,6 +296,18 @@
 .tone-warn-text {
   color: var(--warn);
 }
+.tone-ok-text {
+  color: var(--ok);
+}
+.equity-sum {
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fg, #fff) 6%, transparent);
+  font-size: 0.85rem;
+}
+.equity-sum b {
+  color: inherit;
+}
 .loan-actions {
   display: flex;
   flex-wrap: wrap;

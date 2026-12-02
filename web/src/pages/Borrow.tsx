@@ -11,11 +11,6 @@ import "../styles/borrow.css";
 const gbp = (n: number) => "£" + Math.round(n).toLocaleString("en-GB");
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const nextDay = (iso: string) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-};
 
 type Form = ReturnType<typeof suggestApplication> & { lender: string };
 type Stage = "idle" | "sign" | "send" | "chain";
@@ -36,8 +31,9 @@ function statusPill(l: Loan) {
   if (l.status === "approved") return l.rank > 1 || l.earlierCharges ? <span className="pill warn">Approved · 2nd charge</span> : <span className="pill ok">Approved</span>;
   if (l.status === "offer") return <span className="pill warn">Offer · sign to accept</span>;
   if (l.status === "ready") return <span className="pill info"><span className="spin" aria-hidden /> Lender registering</span>;
-  if (l.status === "blocked" && l.decision?.outcome === "offered") return <span className="pill warn">Blocked · offer made</span>;
-  if (l.status === "blocked") return <span className="pill bad">Blocked</span>;
+  if (l.status === "blocked" && l.decision?.outcome === "offered") return <span className="pill warn">Blocked · 2nd charge offered</span>;
+  if (l.status === "blocked" && l.decision) return <span className="pill bad">Blocked · declined</span>;
+  if (l.status === "blocked") return <span className="pill bad"><span className="spin" aria-hidden /> Blocked · checking equity</span>;
   if (l.status === "declined") return <span className="pill bad">Declined</span>;
   if (l.status === "released") return <span className="pill info">Repaid</span>;
   if (l.status === "failed") return <span className="pill warn">Didn't go through</span>;
@@ -102,24 +98,31 @@ function LoanCard({
 
       {loan.status === "declined" && (
         <div className="loan-msg tone-bad">
-          <p><b>Declined by {lender?.short}'s own credit check.</b> {loan.reason}</p>
-          <p className="muted">SoleClaim wasn't involved: it never sees values. Checking value is the lender's job.</p>
+          {loan.decision ? (
+            <>
+              <p><b>Declined: not enough equity left.</b> {loan.reason}</p>
+              <p className="muted">The property already carries other loans, so {lender?.short} only lends what's left of the value. Nothing went on-chain.</p>
+            </>
+          ) : (
+            <>
+              <p><b>Declined by {lender?.short}'s own credit check.</b> {loan.reason}</p>
+              <p className="muted">SoleClaim wasn't involved: it never sees values. Checking value is the lender's job.</p>
+            </>
+          )}
         </div>
       )}
 
       {loan.status === "offer" && (
         <div className="loan-msg tone-warn">
           <p>
-            <b>{lender?.short} offers you {gbp(loan.amount)} as a second charge</b>, ranking behind {prior?.short ?? "the first lender"}.
+            <b>Approved as a second charge: {gbp(loan.amount)} from {lender?.short}</b>, ranking behind {prior?.short ?? "the first lender"}.
           </p>
           {loan.priorLoan && (
             <p className="muted">
-              {prior?.short} confirmed its loan of {gbp(loan.priorLoan.amount)} is{" "}
-              {loan.priorLoan.amount >= loan.priorLoan.valuation ? "equal to" : `${pct(loan.priorLoan.amount / loan.priorLoan.valuation)} of`} its{" "}
-              {gbp(loan.priorLoan.valuation)} valuation. Together the two loans stay within {lender?.short}'s {pct(lender?.maxLtv ?? 0)} limit.
+              {prior?.short}'s system confirmed its loan of {gbp(loan.priorLoan.amount)} on a {gbp(loan.priorLoan.valuation)} valuation, and your loan fits in
+              the equity left. Sign to accept: {lender?.short}'s system then uploads the charge to {networkLabel} straight away.
             </p>
           )}
-          {loan.reason && <p className="tone-warn-text small">{loan.reason}</p>}
           <button className="btn btn-primary" disabled={busy} onClick={accept}>
             Sign and accept
           </button>
@@ -135,7 +138,8 @@ function LoanCard({
         <div className={`loan-msg ${loan.rank > 1 || loan.earlierCharges ? "tone-warn" : "tone-ok"}`}>
           {loan.rank > 1 ? (
             <p>
-              <b>Approved as a second charge.</b> It ranks behind {prior?.short ?? "the first lender"}'s loan, which agreed to it in writing.
+              <b>Approved as a second charge.</b> It ranks behind {prior?.short ?? "the first lender"}'s loan, and fitted in the equity left, so the
+              lenders' systems approved it automatically.
             </p>
           ) : loan.earlierCharges ? (
             <p>
@@ -154,30 +158,26 @@ function LoanCard({
             <b>Blocked: this charge is already pledged to {holder?.name ?? "another lender"}.</b> Same title, same charge date, so the same fingerprint.
             The attempt is now on the public record.
           </p>
-          {!loan.verify && !loan.decision && holder && (
+          {!loan.decision && (
             <p className="muted">
-              SoleClaim can't see values, so it can't tell an honest loan from a fraud. {lender?.short} can ask {holder.short} whether it has a loan
-              on this property and how much of the value it covers. Only lenders can ask, and only {holder.short}'s signed answer counts.
+              <span className="spin" aria-hidden /> {lender?.short}'s system is asking {holder?.short ?? "the first lender"}'s system for its loan figures, to see
+              how much equity is left…
             </p>
           )}
-          {loan.verify?.status === "requested" && (
-            <p className="muted"><span className="spin" aria-hidden /> {lender?.short} asked {holder?.short} to confirm its loan. No answer within 5 minutes means no.</p>
-          )}
-          {loan.verify?.status === "approved" && answer && (
+          {answer && (
             <p>
-              {holder?.short} confirmed: its loan of {gbp(answer.loanAmount)} is {answer.share >= 1 ? "equal to" : `${pct(answer.share)} of`} its{" "}
-              {gbp(answer.valuation)} valuation.{" "}
-              {loan.decision?.outcome === "offered"
-                ? `${lender?.short} made you an offer: see above.`
-                : loan.decision?.outcome === "declined"
-                  ? `${lender?.short} decided not to lend.`
-                  : `${lender?.short} is deciding.`}
+              {holder?.short}'s system confirmed (signed): its loan of {gbp(answer.loanAmount)} is {answer.share >= 1 ? "equal to" : `${pct(answer.share)} of`} its{" "}
+              {gbp(answer.valuation)} valuation.
             </p>
           )}
-          {loan.verify?.status === "declined" && (
-            <p>{loan.verify.by === "auto" ? `${holder?.short} didn't answer.` : `${holder?.short} said no.`} Without its signed answer, {lender?.short} won't lend.</p>
+          {loan.decision?.basis !== undefined && (
+            <p className="equity-sum mono">
+              {gbp(loan.decision.basis)} value − {gbp(loan.decision.outstanding ?? 0)} already lent = <b>{gbp(loan.decision.available ?? 0)} free</b> · you asked{" "}
+              {gbp(loan.amount)}
+            </p>
           )}
-          {!loan.verify && loan.decision?.outcome === "declined" && <p>{lender?.short} declined the application.</p>}
+          {loan.decision?.outcome === "offered" && <p className="tone-ok-text">It fits, so {lender?.short} approved it as a second charge: see its own card above.</p>}
+          {loan.decision?.outcome === "declined" && <p><b>Declined automatically.</b> {loan.decision.reason}</p>}
         </div>
       )}
 
@@ -249,8 +249,8 @@ export default function Borrow() {
       l.status === "sending" ||
       l.status === "ready" ||
       l.release?.status === "pending" ||
-      // A blocked application can still turn into an offer while the lenders talk.
-      (l.status === "blocked" && !l.secondId && l.verify?.status !== "declined" && l.decision?.outcome !== "declined"),
+      // A blocked application gets its automatic equity decision on the next check.
+      (l.status === "blocked" && !l.decision),
   );
   useEffect(() => {
     if (!open) return;
@@ -306,9 +306,13 @@ export default function Borrow() {
     setForm({ ...form, company: last.company, property: last.property, title: last.title, chargeDate: last.chargeDate, value: last.value, amount: Math.min(last.amount, Math.floor(last.value * other.maxLtv / 5000) * 5000), lender: other.id });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  // Equity left on that property: its value minus everything still sealed on the title.
+  const lentOnTitle = last ? loans.filter((l) => l.title === last.title && l.status === "approved").reduce((s, l) => s + l.amount, 0) : 0;
+  const free = last ? Math.max(0, last.value - lentOnTitle) : 0;
+  const equityAmount = other && last ? Math.max(1000, Math.floor(Math.min(free / 2, last.value * other.maxLtv - lentOnTitle) / 5000) * 5000) : 0;
   const trySecond = () => {
     if (!last || !other) return;
-    setForm({ ...form, company: last.company, property: last.property, title: last.title, chargeDate: nextDay(last.chargeDate), value: last.value, amount: Math.round(last.value * 0.15 / 5000) * 5000, lender: other.id });
+    setForm({ ...form, company: last.company, property: last.property, title: last.title, chargeDate: last.chargeDate, value: last.value, amount: equityAmount, lender: other.id });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -465,12 +469,14 @@ export default function Borrow() {
                 <span className="eyebrow">Try this next</span>
                 <button className="try" onClick={tryFraud}>
                   <b>Be the fraudster</b>
-                  <span>Pledge {last.title} again to {other.short}: same title, same charge date.</span>
+                  <span>Pledge {last.title} again to {other.short} for a big loan, as if the first loan didn't exist. Only {gbp(free)} of equity is left.</span>
                 </button>
-                <button className="try" onClick={trySecond}>
-                  <b>Take an honest second charge</b>
-                  <span>Same property, a new charge with its own date. It goes through, with a priority warning.</span>
-                </button>
+                {free >= 2000 && (
+                  <button className="try" onClick={trySecond}>
+                    <b>Borrow against the equity left</b>
+                    <span>Ask {other.short} for {gbp(equityAmount)} on the same property. It fits, so it's approved as a second charge.</span>
+                  </button>
+                )}
               </div>
             )}
             <p className="muted small">

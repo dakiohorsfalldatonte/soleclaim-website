@@ -63,8 +63,12 @@ export type Loan = {
     signature?: Hex;
     signer?: Address;
   };
-  /** The asking lender's decision after the holder's answer. */
-  decision?: { at: number; outcome: "offered" | "declined"; reason?: string };
+  /**
+   * The automatic decision on a blocked application: lend as a second charge only if the loan fits in the
+   * equity left. basis = the lower of this lender's and the first lender's valuation; outstanding = every loan
+   * still sealed on the title; available = basis - outstanding.
+   */
+  decision?: { at: number; outcome: "offered" | "declined"; reason?: string; basis?: number; outstanding?: number; available?: number };
   /** A second-charge offer made from this blocked application. */
   secondId?: string;
   /** For a second-charge offer: the blocked application it came from, and the first lender's figures. */
