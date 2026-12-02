@@ -78,6 +78,7 @@ export default function Trust() {
             {VERIFIED_SOURCE && (
               <>
                 {" "}· Verified source:{" "}
+                <a href={VERIFIED_SOURCE.etherscan} target="_blank" rel="noreferrer">Etherscan ↗</a>{" "}·{" "}
                 <a href={VERIFIED_SOURCE.sourcify} target="_blank" rel="noreferrer">Sourcify ↗</a>{" "}·{" "}
                 <a href={VERIFIED_SOURCE.blockscout} target="_blank" rel="noreferrer">Blockscout ↗</a>
               </>

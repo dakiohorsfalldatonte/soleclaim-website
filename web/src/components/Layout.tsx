@@ -104,7 +104,7 @@ function Footer() {
                 )}
               </li>
               {VERIFIED_SOURCE && (
-                <li><a href={VERIFIED_SOURCE.blockscout} target="_blank" rel="noreferrer">Verified source code ↗</a></li>
+                <li><a href={VERIFIED_SOURCE.etherscan} target="_blank" rel="noreferrer">Verified source code ↗</a></li>
               )}
               <li><a href="https://sepolia.etherscan.io" target="_blank" rel="noreferrer">Sepolia Etherscan ↗</a></li>
             </ul>

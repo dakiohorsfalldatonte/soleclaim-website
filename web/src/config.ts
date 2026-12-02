@@ -13,10 +13,11 @@ export const CONTRACT_ADDRESS = ((import.meta.env.VITE_CONTRACT_ADDRESS ?? "").t
 export const EXPLORER = "https://sepolia.etherscan.io";
 
 // Where anyone can read the verified source of the Sepolia deployment (checked 2 Dec 2026:
-// Sourcify exact match; Blockscout fully verified). Only shown when the site uses that deployment.
+// Etherscan exact match; Sourcify exact match; Blockscout fully verified). Only shown when the site uses that deployment.
 export const VERIFIED_SOURCE =
   CONTRACT_ADDRESS.toLowerCase() === SEPOLIA_CONTRACT
     ? {
+        etherscan: "https://sepolia.etherscan.io/address/0x8ae8ed66f79ca5a8668b34760a6b279b82b480cb#code",
         sourcify: "https://repo.sourcify.dev/11155111/0x8AE8ED66F79Ca5A8668B34760a6B279B82b480CB",
         blockscout: "https://eth-sepolia.blockscout.com/address/0x8ae8ed66f79ca5a8668b34760a6b279b82b480cb?tab=contract",
       }
