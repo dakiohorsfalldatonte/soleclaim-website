@@ -532,9 +532,9 @@ export async function teamEndpoint(request: Request) {
 
   if (request.method === "GET") {
     const loans = await allLoans(s);
+    // settle() updates the loans in place, so there's no need to read them all again.
     await settleMany(s, loans, 16);
-    const fresh = await allLoans(s);
-    return json({ loans: fresh.slice(0, 400), total: fresh.length, storage: s.kind, lenders: LENDERS, at: now() });
+    return json({ loans: loans.slice(0, 400), total: loans.length, storage: s.kind, lenders: LENDERS, at: now() });
   }
   if (request.method !== "POST") return fail(405, "Use GET or POST.");
   const body = await request.json().catch(() => null);

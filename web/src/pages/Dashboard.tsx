@@ -434,11 +434,15 @@ export default function Dashboard() {
   useEffect(() => {
     if (!key) return;
     load();
-    const t = setInterval(load, 2500);
+    // Poll only while the dashboard is on screen (saves the free database's monthly command allowance).
+    const t = setInterval(() => !document.hidden && load(), 2500);
     const c = setInterval(() => setNow(Date.now()), 1000);
+    const onShow = () => !document.hidden && load();
+    document.addEventListener("visibilitychange", onShow);
     return () => {
       clearInterval(t);
       clearInterval(c);
+      document.removeEventListener("visibilitychange", onShow);
     };
   }, [key, load]);
 

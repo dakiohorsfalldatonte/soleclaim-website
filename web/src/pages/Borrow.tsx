@@ -254,8 +254,13 @@ export default function Borrow() {
   );
   useEffect(() => {
     if (!open) return;
-    const t = setInterval(() => fetchMyLoans().then(setLoans).catch(() => undefined), 2500);
-    return () => clearInterval(t);
+    const refresh = () => !document.hidden && fetchMyLoans().then(setLoans).catch(() => undefined);
+    const t = setInterval(refresh, 2500);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [open]);
 
   const lenderAddress = useCallback(
