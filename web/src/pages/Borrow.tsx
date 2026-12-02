@@ -1,0 +1,420 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import type { Address } from "viem";
+import { LENDERS, lenderById, type LenderInfo } from "../content/lenders";
+import { applyForLoan, borrowerAccount, fetchMyLoans, loanAction, suggestApplication, type Loan } from "../lib/borrow";
+import { getStatus, type RelayerStatus } from "../lib/demo";
+import { contractAddress, explorer, networkLabel, shortHex } from "../lib/chain";
+import "../styles/demo.css";
+import "../styles/borrow.css";
+
+const gbp = (n: number) => "£" + Math.round(n).toLocaleString("en-GB");
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const nextDay = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+type Form = ReturnType<typeof suggestApplication> & { lender: string };
+type Stage = "idle" | "sign" | "send" | "chain";
+
+function TxLink({ hash, label = "View transaction" }: { hash?: string; label?: string }) {
+  if (!hash) return null;
+  const url = explorer.tx(hash);
+  return url ? (
+    <a className="mono" href={url} target="_blank" rel="noreferrer">
+      {label} ↗
+    </a>
+  ) : (
+    <span className="mono muted">{shortHex(hash, 8, 6)}</span>
+  );
+}
+
+function statusPill(l: Loan) {
+  if (l.status === "approved") return l.earlierCharges ? <span className="pill warn">Approved · 2nd charge</span> : <span className="pill ok">Approved</span>;
+  if (l.status === "blocked" && l.verify?.status === "approved") return <span className="pill ok">Approved with consent</span>;
+  if (l.status === "blocked") return <span className="pill bad">Blocked</span>;
+  if (l.status === "declined") return <span className="pill bad">Declined</span>;
+  if (l.status === "released") return <span className="pill info">Repaid</span>;
+  if (l.status === "failed") return <span className="pill warn">Didn't go through</span>;
+  return <span className="pill info"><span className="spin" aria-hidden /> Checking</span>;
+}
+
+function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) => void; latest: boolean }) {
+  const lender = lenderById(loan.lender);
+  const holder = lenderById(loan.holder);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [note, setNote] = useState("");
+
+  const act = async (action: "claim" | "repay" | "verify", extra?: Record<string, unknown>) => {
+    setBusy(true);
+    setErr("");
+    try {
+      onChange(await loanAction(loan.id, action, extra));
+    } catch (e) {
+      setErr(message(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const canClaim = loan.status === "approved" || (loan.status === "blocked" && loan.verify?.status === "approved");
+
+  return (
+    <article className={`loan-card glass${latest ? " is-latest" : ""}`} aria-live={latest ? "polite" : undefined}>
+      <header className="loan-head">
+        <div>
+          <b>{gbp(loan.amount)}</b> <span className="muted">from {lender?.name ?? loan.lender}</span>
+        </div>
+        {statusPill(loan)}
+      </header>
+      <p className="loan-what">
+        {loan.company} · {loan.property}
+      </p>
+
+      {(loan.status === "sending" || loan.status === "pending") && (
+        <p className="loan-msg">
+          {lender?.short} passed the value check. Now SoleClaim checks whether this exact charge is already pledged, on {networkLabel}…
+        </p>
+      )}
+
+      {loan.status === "declined" && (
+        <div className="loan-msg tone-bad">
+          <p><b>Declined by {lender?.short}'s own credit check.</b> {loan.reason}</p>
+          <p className="muted">SoleClaim wasn't involved: it never sees values. Checking value is the lender's job.</p>
+        </div>
+      )}
+
+      {loan.status === "approved" && (
+        <div className={`loan-msg ${loan.earlierCharges ? "tone-warn" : "tone-ok"}`}>
+          {loan.earlierCharges ? (
+            <p>
+              <b>Approved as a new charge.</b> There {loan.earlierCharges === 1 ? "is already 1 other charge" : `are already ${loan.earlierCharges} other charges`} on
+              this title, registered on a different date, so this isn't a double pledge. {lender?.short} gets a warning to agree priority with the first lender.
+            </p>
+          ) : (
+            <p><b>Approved.</b> The charge is now sealed to {lender?.short}. Nobody else can register it until it's released.</p>
+          )}
+        </div>
+      )}
+
+      {loan.status === "blocked" && (
+        <div className="loan-msg tone-bad">
+          <p>
+            <b>Blocked: this charge is already pledged to {holder?.name ?? "another lender"}.</b> Same title, same charge date, so the same fingerprint.
+            The attempt is now on the public record.
+          </p>
+          {!loan.verify && holder && (
+            <>
+              <p className="muted">
+                SoleClaim can't see values, so it can't tell an honest loan from a fraud. If {holder.short} really agreed to share this charge,
+                ask {holder.short} to confirm. Only {holder.short}'s signature counts.
+              </p>
+              <label className="bf-field">
+                <span>Message to {holder.short} (optional)</span>
+                <textarea maxLength={280} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={`We agreed a second-ranking loan with ${holder.short}.`} />
+              </label>
+              <button className="btn btn-ghost" disabled={busy} onClick={() => act("verify", { message: note })}>
+                Ask {holder.short} to confirm
+              </button>
+            </>
+          )}
+          {loan.verify?.status === "requested" && (
+            <p className="muted"><span className="spin" aria-hidden /> Waiting for {holder?.short}'s answer. No answer within 3 minutes means no.</p>
+          )}
+          {loan.verify?.status === "declined" && (
+            <p>
+              {loan.verify.by === "auto" ? `${holder?.short} didn't answer.` : `${holder?.short} said no.`} Without the holding lender's signature, the answer is no.
+            </p>
+          )}
+        </div>
+      )}
+      {loan.verify?.status === "approved" && (
+        <div className="loan-msg tone-ok">
+          <p><b>{holder?.short} signed its agreement</b>, so {lender?.short} can lend alongside it.</p>
+          <p className="mono small">Signature {shortHex(loan.verify.signature ?? "", 10, 8)} by {shortHex(loan.verify.signer ?? "")}</p>
+        </div>
+      )}
+
+      {loan.status === "failed" && <p className="loan-msg tone-warn">{loan.reason ?? "Something went wrong."}</p>}
+
+      {loan.status === "released" && (
+        <p className="loan-msg tone-ok">
+          <b>Repaid and released.</b> {lender?.short} released the pledge on-chain, so the property can be used for a new loan.
+        </p>
+      )}
+
+      {canClaim && loan.status !== "released" && (
+        <div className="loan-actions">
+          {loan.claimedAt ? (
+            <p className="claimed">
+              {gbp(loan.amount)} paid to your demo wallet · <span className="mono">{loan.claimRef}</span>
+            </p>
+          ) : (
+            <button className="btn btn-primary" disabled={busy} onClick={() => act("claim")}>
+              Claim {gbp(loan.amount)} (demo money)
+            </button>
+          )}
+          {loan.status === "approved" && loan.release?.status !== "pending" && (
+            <button className="btn btn-ghost" disabled={busy} onClick={() => act("repay")}>
+              Repay and release
+            </button>
+          )}
+          {loan.release?.status === "pending" && <span className="muted small"><span className="spin" aria-hidden /> Releasing on {networkLabel}…</span>}
+          {loan.release?.status === "failed" && <span className="small tone-warn-text">Release failed: {loan.release.reason}</span>}
+        </div>
+      )}
+
+      {err && <p className="loan-err" role="alert">{err}</p>}
+
+      <footer className="loan-foot mono">
+        <span>{loan.title}</span>
+        <span>{loan.chargeDate}</span>
+        <span>Value {gbp(loan.value)}</span>
+        <span>LTV {pct(loan.ltv)}</span>
+        <TxLink hash={loan.txHash} />
+        {loan.release?.txHash && <TxLink hash={loan.release.txHash} label="Release tx" />}
+      </footer>
+    </article>
+  );
+}
+
+export default function Borrow() {
+  const [status, setStatus] = useState<RelayerStatus | null>(null);
+  const [statusErr, setStatusErr] = useState("");
+  const [form, setForm] = useState<Form>(() => ({ ...suggestApplication(), lender: LENDERS[0].id }));
+  const [stage, setStage] = useState<Stage>("idle");
+  const [error, setError] = useState("");
+  const [loans, setLoans] = useState<Loan[]>([]);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const me = useMemo(() => borrowerAccount().address, []);
+
+  useEffect(() => {
+    document.title = "Borrow · SoleClaim demo";
+    getStatus()
+      .then(setStatus)
+      .catch(() => setStatusErr("The demo lenders couldn't be reached."));
+    fetchMyLoans().then(setLoans).catch(() => undefined);
+  }, []);
+
+  // Keep open applications up to date (the lenders' answers, the chain, the team's decisions).
+  const open = loans.some(
+    (l) => l.status === "pending" || l.status === "sending" || l.verify?.status === "requested" || l.release?.status === "pending",
+  );
+  useEffect(() => {
+    if (!open) return;
+    const t = setInterval(() => fetchMyLoans().then(setLoans).catch(() => undefined), 2500);
+    return () => clearInterval(t);
+  }, [open]);
+
+  const lenderAddress = useCallback(
+    (id: string) => status?.lenders?.find((l) => l.id === id && l.approved)?.address as Address | undefined,
+    [status],
+  );
+  const lender = lenderById(form.lender) as LenderInfo;
+  const ltv = form.value > 0 ? form.amount / form.value : 0;
+  const overLimit = ltv > lender.maxLtv + 1e-9;
+  const busy = stage !== "idle";
+  const ready = Boolean(contractAddress && status?.configured && lenderAddress(form.lender));
+  const waiting = loans.some((l) => l.status === "pending" || l.status === "sending");
+
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const upsert = (l: Loan) => setLoans((ls) => [l, ...ls.filter((x) => x.id !== l.id)].sort((a, b) => b.createdAt - a.createdAt));
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const address = lenderAddress(form.lender);
+    if (!address) return;
+    setError("");
+    try {
+      setStage("sign");
+      await new Promise((r) => setTimeout(r, 250));
+      setStage("send");
+      const loan = await applyForLoan({ ...form, lenderAddress: address });
+      setStage("chain");
+      upsert(loan);
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setStage("idle");
+    }
+  }
+
+  // "Try this next" builds on your last sealed loan (or, failing that, the last one that reached the chain).
+  const last =
+    loans.find((l) => l.status === "approved") ?? loans.find((l) => l.status !== "declined" && l.status !== "failed" && l.status !== "blocked");
+  const other = last && LENDERS.find((l) => l.id !== last.lender);
+  const tryFraud = () => {
+    if (!last || !other) return;
+    setForm({ ...form, company: last.company, property: last.property, title: last.title, chargeDate: last.chargeDate, value: last.value, amount: Math.min(last.amount, Math.floor(last.value * other.maxLtv / 5000) * 5000), lender: other.id });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const trySecond = () => {
+    if (!last || !other) return;
+    setForm({ ...form, company: last.company, property: last.property, title: last.title, chargeDate: nextDay(last.chargeDate), value: last.value, amount: Math.round(last.value * 0.15 / 5000) * 5000, lender: other.id });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const wallet = loans.filter((l) => l.claimedAt && l.status !== "released").reduce((s, l) => s + l.amount, 0);
+
+  const banner = !contractAddress
+    ? { tone: "warn", text: "The contract isn't connected on this site yet." }
+    : statusErr
+      ? { tone: "warn", text: statusErr }
+      : !status
+        ? { tone: "info", text: "Connecting to the lenders…" }
+        : !status.configured
+          ? { tone: "warn", text: "The demo lenders aren't connected yet." }
+          : null;
+
+  return (
+    <>
+      <section className="section band-dark borrow-intro">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">Interactive demo · demo money · {networkLabel}</span>
+            <h1 className="h2">Borrow against a property</h1>
+            <p className="lede">
+              Make up a company and a property, ask one of our verified lenders for a loan, and see what SoleClaim does. Then try to
+              pledge the same property twice.
+            </p>
+          </div>
+          {banner && <p className={`demo-banner tone-${banner.tone}`} role="status">{banner.text}</p>}
+        </div>
+      </section>
+
+      <section className="band-dark borrow-body">
+        <div className="container borrow-grid">
+          <form className="glass bf" onSubmit={submit}>
+            <fieldset className="bf-lenders" disabled={busy}>
+              <legend>1 · Choose a verified lender</legend>
+              <div className="bf-lender-list">
+                {LENDERS.map((l) => {
+                  const connected = Boolean(lenderAddress(l.id));
+                  return (
+                    <label key={l.id} className={`bf-lender${form.lender === l.id ? " is-on" : ""}${status && !connected ? " is-off" : ""}`}>
+                      <input type="radio" name="lender" value={l.id} checked={form.lender === l.id} onChange={() => set("lender", l.id)} />
+                      <span className="bf-lender-name">{l.name}</span>
+                      <span className="bf-lender-terms mono">Up to {pct(l.maxLtv)} LTV · {l.ratePct}% a year</span>
+                      <span className="bf-lender-blurb">{status && !connected ? "Not connected right now." : l.blurb}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <fieldset disabled={busy}>
+              <legend>2 · Your (fictional) company and property</legend>
+              <div className="bf-grid">
+                <label className="bf-field">
+                  <span>Company name</span>
+                  <input value={form.company} maxLength={60} required onChange={(e) => set("company", e.target.value)} />
+                </label>
+                <label className="bf-field">
+                  <span>Property address</span>
+                  <input value={form.property} maxLength={90} required onChange={(e) => set("property", e.target.value)} />
+                </label>
+                <label className="bf-field">
+                  <span>Land Registry title number</span>
+                  <input className="mono" value={form.title} maxLength={12} required pattern="[A-Za-z]{1,3}\s?[0-9]{1,7}" title="Like TGL 482193" onChange={(e) => set("title", e.target.value.toUpperCase())} />
+                </label>
+                <label className="bf-field">
+                  <span>Charge date</span>
+                  <input className="mono" type="date" value={form.chargeDate} required onChange={(e) => set("chargeDate", e.target.value)} />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset disabled={busy}>
+              <legend>3 · Value and loan</legend>
+              <div className="bf-grid">
+                <label className="bf-field">
+                  <span>Property value (£)</span>
+                  <input className="mono" type="number" inputMode="numeric" min={10000} max={500000000} step={1000} value={form.value || ""} required onChange={(e) => set("value", Number(e.target.value))} />
+                </label>
+                <label className="bf-field">
+                  <span>Loan amount (£)</span>
+                  <input className="mono" type="number" inputMode="numeric" min={1000} step={1000} value={form.amount || ""} required onChange={(e) => set("amount", Number(e.target.value))} />
+                </label>
+              </div>
+              <div className={`ltv${overLimit ? " is-over" : ""}`}>
+                <div className="ltv-bar" aria-hidden>
+                  <span style={{ width: `${Math.min(100, ltv * 100)}%` }} />
+                  <i style={{ left: `${lender.maxLtv * 100}%` }} />
+                </div>
+                <p>
+                  Loan-to-value <b className="num">{pct(ltv)}</b> · {lender.short}'s limit {pct(lender.maxLtv)}
+                  {overLimit ? ". Over the limit: the lender will say no." : "."}
+                </p>
+              </div>
+              <p className="bf-note">
+                The value stays with the lender, which checks it. SoleClaim only receives a fingerprint of the title number and charge date, so it
+                can't see your figures, and doesn't need to.
+              </p>
+            </fieldset>
+
+            <div className="bf-submit">
+              <button className="btn btn-primary" type="submit" disabled={!ready || busy || waiting}>
+                {busy ? "Sending…" : `Apply for ${gbp(form.amount || 0)} from ${lender.short}`}
+              </button>
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setForm({ ...suggestApplication(), lender: form.lender })}>
+                New property
+              </button>
+            </div>
+            {waiting && !busy && <p className="bf-note">Your last application is still being checked. Its answer appears on the right.</p>}
+            {busy && (
+              <ol className="bf-stages" aria-live="polite">
+                <li className={stage === "sign" ? "is-now" : "is-done"}>You sign consent, in this browser</li>
+                <li className={stage === "send" ? "is-now" : stage === "chain" ? "is-done" : ""}>{lender.short} checks the value, then registers the charge</li>
+                <li className={stage === "chain" ? "is-now" : ""}>SoleClaim's contract answers on {networkLabel}</li>
+              </ol>
+            )}
+            {error && <p className="loan-err" role="alert">{error}</p>}
+          </form>
+
+          <aside className="borrow-side" ref={resultsRef}>
+            <div className="wallet glass">
+              <span className="eyebrow">Your demo wallet</span>
+              <b className="num">{gbp(wallet)}</b>
+              <span className="muted small">Not real money. Borrower key <span className="mono">{shortHex(me)}</span>, made in this browser.</span>
+            </div>
+
+            {loans.length === 0 ? (
+              <div className="glass loan-empty">
+                <p><b>Your applications appear here.</b></p>
+                <p className="muted">Apply on the left. The lenders see your application on their dashboard at the same moment.</p>
+              </div>
+            ) : (
+              <div className="loan-list">
+                {loans.map((l, i) => (
+                  <LoanCard key={l.id} loan={l} latest={i === 0} onChange={upsert} />
+                ))}
+              </div>
+            )}
+
+            {last && other && (
+              <div className="glass try-next">
+                <span className="eyebrow">Try this next</span>
+                <button className="try" onClick={tryFraud}>
+                  <b>Be the fraudster</b>
+                  <span>Pledge {last.title} again to {other.short}: same title, same charge date.</span>
+                </button>
+                <button className="try" onClick={trySecond}>
+                  <b>Take an honest second charge</b>
+                  <span>Same property, a new charge with its own date. It goes through, with a priority warning.</span>
+                </button>
+              </div>
+            )}
+            <p className="muted small">
+              How does this work? <Link to="/how-it-works">How it works</Link> · <Link to="/trust">Trust &amp; security</Link>
+            </p>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}

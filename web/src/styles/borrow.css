@@ -1,0 +1,363 @@
+/* Interactive borrow page and its shared pieces (the banner comes from demo.css). */
+.borrow-intro {
+  padding-bottom: 24px;
+}
+.borrow-body {
+  padding-bottom: clamp(56px, 8vw, 96px);
+}
+.borrow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .borrow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.small {
+  font-size: 0.82rem;
+}
+
+/* ---------- form ---------- */
+.bf {
+  padding: clamp(18px, 3vw, 28px);
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.bf fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.bf legend {
+  font: 600 1rem var(--font-display);
+  margin-bottom: 12px;
+  padding: 0;
+}
+.bf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .bf-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.bf-field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  min-width: 0;
+}
+.bf-field input,
+.bf-field textarea {
+  font: 500 1rem var(--font-body);
+  color: var(--fg);
+  background: rgba(7, 13, 26, 0.6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+}
+.bf-field input.mono {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+.bf-field textarea {
+  resize: vertical;
+}
+.bf-field input:focus-visible,
+.bf-field textarea:focus-visible {
+  outline: 2px solid var(--blue-400);
+  outline-offset: 1px;
+}
+.bf-lender-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.bf-lender {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 14px 14px 14px 44px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.bf-lender input {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue-500);
+}
+.bf-lender.is-on {
+  border-color: var(--blue-400);
+  background: rgba(37, 98, 225, 0.14);
+}
+.bf-lender.is-off {
+  opacity: 0.55;
+}
+.bf-lender:has(input:focus-visible) {
+  outline: 2px solid var(--blue-400);
+  outline-offset: 2px;
+}
+.bf-lender-name {
+  font: 600 1rem var(--font-display);
+}
+.bf-lender-terms {
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+.bf-lender-blurb {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ltv {
+  display: grid;
+  gap: 8px;
+}
+.ltv p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.ltv-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(143, 176, 255, 0.12);
+}
+.ltv-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--ok);
+  transition: width 0.3s var(--ease), background 0.3s var(--ease);
+}
+.ltv-bar i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--fg);
+  opacity: 0.7;
+}
+.ltv.is-over .ltv-bar span {
+  background: var(--bad);
+}
+.ltv.is-over p {
+  color: var(--bad);
+}
+.bf-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.bf-submit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bf-submit .btn-primary {
+  flex: 1 1 260px;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.bf-stages {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.bf-stages li::before {
+  content: "○ ";
+  font-family: var(--font-mono);
+}
+.bf-stages li.is-now {
+  color: var(--blue-300);
+}
+.bf-stages li.is-now::before {
+  content: "◔ ";
+}
+.bf-stages li.is-done {
+  color: var(--fg);
+}
+.bf-stages li.is-done::before {
+  content: "✓ ";
+  color: var(--ok);
+}
+
+/* ---------- results ---------- */
+.borrow-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  scroll-margin-top: 90px;
+}
+.wallet {
+  padding: 18px 20px;
+  display: grid;
+  gap: 4px;
+}
+.wallet b {
+  font: 600 var(--step-3) var(--font-display);
+}
+.loan-empty {
+  padding: 20px;
+  display: grid;
+  gap: 6px;
+}
+.loan-list {
+  display: grid;
+  gap: 12px;
+}
+.loan-card {
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border-left: 3px solid var(--line);
+}
+.loan-card.is-latest {
+  border-left-color: var(--blue-400);
+  animation: loan-in 0.5s var(--ease);
+}
+@keyframes loan-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.loan-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.loan-head b {
+  font: 600 1.25rem var(--font-display);
+}
+.loan-what {
+  font-size: 0.9rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.loan-msg {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(143, 176, 255, 0.06);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  justify-items: start;
+}
+.loan-msg.tone-ok {
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+}
+.loan-msg.tone-ok b {
+  color: var(--ok);
+}
+.loan-msg.tone-bad {
+  border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+}
+.loan-msg.tone-bad > p:first-child b {
+  color: var(--bad);
+}
+.loan-msg.tone-warn {
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+.loan-msg.tone-warn b {
+  color: var(--warn);
+}
+.loan-msg .bf-field {
+  width: 100%;
+}
+.tone-warn-text {
+  color: var(--warn);
+}
+.loan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.claimed {
+  color: var(--ok);
+  font-weight: 600;
+}
+.loan-err {
+  color: var(--warn);
+  font-size: 0.9rem;
+}
+.loan-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.spin {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+  vertical-align: -1px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.try-next {
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+}
+.try {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+}
+.try:hover {
+  border-color: var(--blue-400);
+}
+.try b {
+  font: 600 0.98rem var(--font-display);
+}
+.try span {
+  color: var(--muted);
+  font-size: 0.86rem;
+}

@@ -29,6 +29,5 @@ export const RPC_URLS = [
   "https://sepolia.rpc.thirdweb.com",
 ];
 
-// Demo-only fingerprint key. Production keeps the key in a hardware vault (v1)
-// and later splits it 2-of-3 across independent operators (v2).
-export const DEMO_FINGERPRINT_KEY = "soleclaim-demo-key-v1";
+// Demo-only fingerprint key (kept with the lender list so the relayer can share it).
+export { DEMO_FINGERPRINT_KEY } from "./content/lenders";

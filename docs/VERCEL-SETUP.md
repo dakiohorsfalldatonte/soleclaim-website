@@ -11,6 +11,18 @@ npx vercel@65.17.0 deploy --prod --yes   # in PowerShell use npx.cmd
 
 The two lender keys are stored in the project as Sensitive production variables. `web/.vercelignore` keeps local `.env*` files out of every upload.
 
+### Borrow page and lender dashboard
+
+`/borrow` lets the audience apply for demo loans from their phones; `/dashboard` (team password) shows what each
+lender sees, live, for the big screen. They need two more things in the Vercel project:
+
+1. **Storage:** Vercel → project `soleclaim` → **Storage → Create Database → Upstash for Redis** (free plan) → connect it
+   to the project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Company names, addresses and values live here,
+   never on-chain.
+2. **Team password:** a Sensitive production variable `DASHBOARD_PASSWORD`.
+
+Redeploy after either change. To add a lender later, follow the steps at the top of `web/src/content/lenders.ts`.
+
 The rest of this guide describes the alternative: importing the repo in Vercel's website.
 
 Do this after the contract is deployed on Sepolia ([DEPLOY-REMIX.md](DEPLOY-REMIX.md)). About 10 minutes.

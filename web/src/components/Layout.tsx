@@ -7,6 +7,7 @@ import { VERIFIED_SOURCE } from "../config";
 const NAV = [
   { to: "/how-it-works", label: "How it works" },
   { to: "/demo", label: "Live demo" },
+  { to: "/borrow", label: "Borrow" },
   { to: "/register", label: "Register" },
   { to: "/pricing", label: "Pricing" },
   { to: "/trust", label: "Trust & security" },
@@ -75,6 +76,8 @@ function Footer() {
             <ul>
               <li><Link to="/how-it-works">How the check works</Link></li>
               <li><Link to="/demo">Live demo</Link></li>
+              <li><Link to="/borrow">Borrow (interactive)</Link></li>
+              <li><Link to="/dashboard">Lender dashboard (team)</Link></li>
               <li><Link to="/register">Public register</Link></li>
               <li><Link to="/pricing">Pricing</Link></li>
             </ul>

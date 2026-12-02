@@ -9,6 +9,7 @@ import Trust from "./pages/Trust";
 import Investors from "./pages/Investors";
 import VerifyDeck from "./pages/VerifyDeck";
 import Team from "./pages/Team";
+import Borrow from "./pages/Borrow";
 import Placeholder from "./pages/Placeholder";
 
 const soon = (eyebrow: string, title: string, summary: string) => <Placeholder eyebrow={eyebrow} title={title} summary={summary} />;
@@ -20,6 +21,9 @@ const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       { path: "/how-it-works", element: <HowItWorks /> },
       { path: "/demo", element: <Demo /> },
+      { path: "/borrow", element: <Borrow /> },
+      // Team-only page: loaded on demand, so visitors' phones don't download it (or the QR code library).
+      { path: "/dashboard", lazy: async () => ({ Component: (await import("./pages/Dashboard")).default }) },
       { path: "/register", element: <Register /> },
       { path: "/pricing", element: <Pricing /> },
       { path: "/trust", element: <Trust /> },
