@@ -1,5 +1,14 @@
 import type { Source } from "../content/sources";
 
+/** Numbering helper for one page's source list: n("id") gives its footnote number. */
+export function numberer(list: Source[]) {
+  return (id: string) => {
+    const i = list.findIndex((s) => s.id === id);
+    if (i < 0) throw new Error(`Unknown source ${id}`);
+    return i + 1;
+  };
+}
+
 export function Cite({ n }: { n: number }) {
   return (
     <a className="cite" href={`#src-${n}`} aria-label={`Source ${n}`}>
@@ -20,5 +29,17 @@ export function SourceList({ sources }: { sources: Source[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+export function SourcesSection({ sources, note }: { sources: Source[]; note?: string }) {
+  return (
+    <section className="band-dark" aria-labelledby="src-h" style={{ paddingBlock: "40px 48px" }}>
+      <div className="container">
+        <h2 id="src-h" className="eyebrow" style={{ marginBottom: 12 }}>Sources</h2>
+        <SourceList sources={sources} />
+        {note && <p className="muted" style={{ fontSize: "0.8rem", marginTop: 12 }}>{note}</p>}
+      </div>
+    </section>
   );
 }

@@ -1,0 +1,665 @@
+/* Shared styles for the inner pages (Pricing, How it works, and later Trust / Investors). */
+.page-header {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(56px, 7vw, 96px) clamp(40px, 5vw, 64px);
+}
+.page-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(50% 80% at 85% 0%, rgba(37, 98, 225, 0.28), transparent 70%);
+  pointer-events: none;
+}
+.page-header .container {
+  position: relative;
+}
+.page-header .lede {
+  color: #b9c6e0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Plans ---------- */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 980px) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.plan {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: 10px;
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+}
+.plan header {
+  display: grid;
+  gap: 4px;
+}
+.plan h3 {
+  font-size: var(--step-2);
+}
+.plan-band {
+  font: 500 0.75rem var(--font-mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.plan-price {
+  font: 600 var(--step-3) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  max-width: none;
+}
+.plan-price span {
+  font: 400 0.9rem var(--font-body);
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.plan-month {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: -6px;
+}
+.plan ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-size: 0.92rem;
+}
+.plan li {
+  display: flex;
+  gap: 8px;
+}
+.plan li::before {
+  content: "✓";
+  color: var(--ok);
+  font-weight: 700;
+  flex: none;
+}
+.plan li.no {
+  color: var(--muted);
+}
+.plan li.no::before {
+  content: "–";
+  color: var(--muted);
+}
+.plan-example {
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+}
+.plan-community .plan-price {
+  color: var(--ok);
+}
+
+/* ---------- Calculator ---------- */
+.calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  padding: clamp(20px, 3vw, 32px);
+}
+@media (max-width: 860px) {
+  .calc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.calc-inputs {
+  display: grid;
+  gap: 26px;
+  align-content: center;
+}
+.calc-inputs label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.calc-value {
+  font: 600 1.3rem var(--font-display);
+  color: var(--fg);
+}
+.calc-inputs input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--blue-500);
+  height: 28px;
+}
+.calc-result {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 22px;
+  border-radius: var(--radius);
+  background: rgba(7, 13, 26, 0.55);
+  border: 1px solid var(--line);
+}
+.calc-plan {
+  font: 600 var(--step-3) / 1.1 var(--font-display);
+}
+.calc-price {
+  font: 600 1.2rem var(--font-display);
+  color: var(--blue-300);
+}
+.calc-result p {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.calc-share {
+  font-size: 0.82rem !important;
+}
+
+/* ---------- Pay per check ladder ---------- */
+.ladder {
+  margin: 0;
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.ladder div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ladder dt {
+  color: var(--muted);
+}
+.ladder dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- Outsiders ---------- */
+.outsiders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 860px) {
+  .outsiders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.outsider {
+  padding: 22px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+.outsider h3 {
+  font-size: var(--step-2);
+}
+.outsider p {
+  font-size: 0.93rem;
+}
+.outsider p.plan-price {
+  font-size: var(--step-3);
+}
+.outsider .why {
+  font-size: 0.82rem;
+  color: var(--muted);
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+}
+.mini-calc {
+  display: grid;
+  grid-template-columns: auto minmax(0, 120px);
+  gap: 8px 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 13, 26, 0.5);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.mini-calc label {
+  color: var(--muted);
+}
+.mini-calc input {
+  font: 500 0.95rem var(--font-mono);
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-height: 40px;
+  width: 100%;
+}
+.mini-calc p {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Versus ---------- */
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+@media (max-width: 640px) {
+  .versus {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+}
+.versus-side {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.versus-side b {
+  font: 600 var(--step-5) / 1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.versus-side.bad b {
+  color: var(--bad);
+}
+.versus-side.ok b {
+  color: var(--blue-500);
+}
+.versus-side span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.versus-mid {
+  font: 500 1rem var(--font-mono);
+  color: var(--muted);
+  text-align: center;
+}
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 860px) {
+  .reasons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.reasons p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.reasons b {
+  color: var(--fg);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ---------- Stages ---------- */
+.stages {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  counter-reset: stage;
+}
+@media (max-width: 980px) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.stages li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  position: relative;
+}
+.stage-tag {
+  font: 500 0.72rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.stages b {
+  font: 600 var(--step-1) var(--font-display);
+}
+.stages p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ---------- Sample report ---------- */
+.report {
+  margin: 0;
+  padding: 22px;
+  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px -36px rgba(15, 23, 41, 0.45);
+  display: grid;
+  gap: 14px;
+  font-size: 0.9rem;
+}
+.report-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.report dl {
+  margin: 0;
+  display: grid;
+}
+.report dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.report dt {
+  color: var(--muted);
+}
+.report dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.report dd.ok {
+  color: var(--ok);
+}
+.report dd.bad {
+  color: var(--bad);
+}
+.report dd.warn {
+  color: var(--warn);
+}
+.report figcaption {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- How it works ---------- */
+.io {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+@media (max-width: 860px) {
+  .io {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.io-box {
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.io-box h3 {
+  font-size: var(--step-1);
+}
+.io-box ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  display: grid;
+  gap: 4px;
+}
+.io-arrow {
+  display: grid;
+  place-items: center;
+  font: 500 0.8rem var(--font-mono);
+  color: var(--accent);
+  text-align: center;
+  gap: 6px;
+}
+.io-arrow span {
+  font-size: 1.6rem;
+}
+.tool {
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 28px);
+}
+.tool .field-row input {
+  font: 500 0.95rem var(--font-mono);
+}
+.hash-line {
+  font: 0.86rem/1.6 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.hash-line .diff {
+  color: var(--bad);
+}
+.hash-line .same {
+  color: var(--ok);
+}
+.hash-compare {
+  display: grid;
+  gap: 10px;
+}
+.hash-compare > div {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 13, 26, 0.55);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.hash-label {
+  font: 500 0.72rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.who-sees .compare td,
+.who-sees .compare th {
+  text-align: center;
+}
+.who-sees .compare tbody th,
+.who-sees .compare thead th:first-child {
+  text-align: left;
+}
+.code-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .code-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.code {
+  margin: 0;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--navy-950);
+  border: 1px solid var(--line);
+  color: #d6e0f5;
+  font: 0.82rem/1.65 var(--font-mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+.code .c {
+  color: #7d8bab;
+}
+.code .k {
+  color: var(--blue-300);
+}
+.code .s {
+  color: var(--soft-on-dark);
+}
+.code .e {
+  color: var(--blocked-on-dark);
+}
+.code .ok {
+  color: var(--sealed-on-dark);
+}
+.rules {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.rules li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.rules .step-num {
+  width: 32px;
+  height: 32px;
+  font-size: 0.85rem;
+}
+.rules p {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.rules b {
+  color: var(--fg);
+}
+.cover {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 760px) {
+  .cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cover > div {
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.cover h3 {
+  font-size: var(--step-1);
+  margin-bottom: 10px;
+}
+.cover ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.93rem;
+  color: var(--muted);
+}
+.cover .yes h3 {
+  color: var(--ok);
+}
+.cover .no h3 {
+  color: var(--bad);
+}
+.limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 760px) {
+  .limits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.limit {
+  padding: 20px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.limit h3 {
+  font-size: var(--step-1);
+}
+.limit p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.roadmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Form row shared with the demo page */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+@media (max-width: 520px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.field-row label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.field-row input {
+  font: 500 0.95rem var(--font-mono);
+  color: var(--fg);
+  background: rgba(7, 13, 26, 0.6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  min-height: 44px;
+  width: 100%;
+}

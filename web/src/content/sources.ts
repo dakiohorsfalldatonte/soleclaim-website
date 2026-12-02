@@ -51,3 +51,86 @@ export const homeSources: Source[] = [
 ];
 
 export const sourceNumber = (id: string) => homeSources.findIndex((s) => s.id === id) + 1;
+
+// Pricing page: the case for the prices (prices themselves are team assumptions).
+export const pricingSources: Source[] = [
+  {
+    id: "fieldexam",
+    text: "Field exam fees, about $5,000–$25,000 per exam: Clear Value Lending glossary; SFNet; sample loan agreements.",
+    url: "https://clearvaluelending.com/glossary/field-examination",
+  },
+  {
+    id: "landregistry",
+    text: "HM Land Registry information services fees (title register copy).",
+    url: "https://www.gov.uk/guidance/hm-land-registry-information-services-fees",
+  },
+  {
+    id: "barclays",
+    text: "Barclays £228m impairment linked to MFS, Q1 2026: MPA Mag.",
+    url: "https://www.mpamag.com/uk/mortgage-industry/market-trends/barclays-to-curb-some-lending-after-huge-mortgage-related-hit/573304",
+  },
+  {
+    id: "confirmation",
+    text: "Thomson Reuters Confirmation: \"trusted by more than 20,000 audit firms\"; no fee for banks.",
+    url: "https://tax.thomsonreuters.com/en/confirmation",
+  },
+  {
+    id: "mfsaudit",
+    text: "MFS 2024 audit fee reported at £72,375; FRC investigation opened 11 Jun 2026: The Accountant.",
+    url: "https://www.theaccountant-online.com/news/frc-probes-role-of-small-auditors-in-collapse-of-mfs/",
+  },
+  {
+    id: "secn",
+    text: "FCA SECN 2.2.26 R: independent verification of a sample of exposures before an STS securitisation.",
+    url: "https://www.handbook.fca.org.uk/handbook/secn2/secn2s2",
+  },
+  {
+    id: "aldermore",
+    text: "Aldermore buys a £465m bridging book from Octane Capital (17 Mar 2026): Mortgage Solutions.",
+    url: "https://www.mortgagesolutions.co.uk/specialist-lending/bridging/2026/03/17/aldermore-acquires-bridging-loan-book-from-octane-capital/",
+  },
+  {
+    id: "cra",
+    text: "FCA credit rating agency market share report (2024): 9 UK-registered agencies. Issuers pay rating fees (e.g. BMW FS prospectus, 2024).",
+    url: "https://www.fca.org.uk/publications/corporate/cra-market-share-report-2024",
+  },
+  {
+    id: "nhunter",
+    text: "National Hunter: UK lenders' shared fraud-data scheme since 1993.",
+    url: "https://www.nhunter.co.uk/about-us/",
+  },
+];
+
+// How it works page.
+export const howSources: Source[] = [
+  {
+    id: "edpb",
+    text: "EDPB Guidelines 02/2025 on blockchain, v2.0 (adopted 7 Jul 2026): keyed or salted hashes can still be personal data.",
+    url: "https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202502_blockchain_v2_en.pdf",
+  },
+  {
+    id: "ico",
+    text: "ICO guidance on pseudonymisation.",
+    url: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/pseudonymisation/",
+  },
+  {
+    id: "rfc9497",
+    text: "RFC 9497 (IRTF CFRG, Informational): Oblivious Pseudorandom Functions, the basis of the planned split-key fingerprint service.",
+    url: "https://www.rfc-editor.org/rfc/rfc9497",
+  },
+  {
+    id: "baseorder",
+    text: "Base documentation: transaction ordering (Coinbase-run sequencer).",
+    url: "https://docs.base.org/base-chain/network-information/transaction-ordering",
+  },
+  {
+    id: "ethbeat",
+    text: "ETHBEAT (formerly L2BEAT), Base risk profile: forced inclusion up to about 12 hours; upgrades by a Coinbase multisig plus an 8-of-11 Security Council.",
+    url: "https://ethbeat.org/scaling/projects/base",
+  },
+  {
+    id: "l2fee",
+    text: "growthepie (Oct 2026): median Ethereum L2 user fee 0.19 US cents.",
+    url: "https://www.growthepie.com/answers/are-ethereum-l2-fees-getting-cheaper",
+  },
+];
