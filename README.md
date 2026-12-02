@@ -16,7 +16,18 @@ collateral from being pledged to two lenders. IB99W0 Blockchain & DLT, Warwick B
 | [`docs/DEPLOY-REMIX.md`](docs/DEPLOY-REMIX.md) | Step-by-step Sepolia deployment with Remix + MetaMask | Ready for the team |
 | [`brand/`](brand) | Logo mark as SVG (dark and light backgrounds) and PNG | Done |
 | [`planning/`](planning) | Website plan and competitor research | Done |
-| `web/` | The website (Vite + React) and the Vercel relayer | Next |
+| [`web/`](web) | The website (Vite + React + viem). Home page and design system done; other pages next | In progress |
+
+## Run the website locally
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Once the contract is deployed, put its address in `web/.env.local` (see `web/.env.example`) or in Vercel's
+environment variables as `VITE_CONTRACT_ADDRESS`. The live card on the home page then shows the real register counts.
 
 ## The contract in one paragraph
 

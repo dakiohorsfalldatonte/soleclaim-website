@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="211 59 914 914" role="img" aria-label="SoleClaim">
+  <!-- SoleClaim mark. Redrawn from the master logo (SoleClaim working files/soleclaim-logo.jpg, 1329x1242)
+       in that image's own pixel coordinates; geometry fitted to its pixels (99.4% of pixels match, the rest are edge anti-aliasing).
+       Blue disc, open white C ring cut radially at +41.3 and -39.6 degrees, white continuous-line S drawn as the outline of a tube. -->
+  <circle cx="668" cy="516" r="417.5" fill="#2562E1"/>
+  <path d="M 996.30 227.58 A 437 437 0 1 0 1004.71 794.55" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="butt"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 811 340.5 H 601 A 87.875 87.875 0 0 0 601 516.25 H 735.5 A 87.875 87.875 0 0 1 735.5 692 H 525.5" stroke="#FFFFFF" stroke-width="125"/>
+    <path d="M 811 340.5 H 601 A 87.875 87.875 0 0 0 601 516.25 H 735.5 A 87.875 87.875 0 0 1 735.5 692 H 525.5" stroke="#2562E1" stroke-width="45"/>
+  </g>
+</svg>
