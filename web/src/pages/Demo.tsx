@@ -106,18 +106,23 @@ export default function Demo() {
     setStep(2, "working");
     setError(2);
     try {
-      const { signature, deadline } = await signConsent(borrower.current, fps.fingerprint, northgate);
-      setReg({ signature });
-      add({ tone: "info", kind: "Signature", title: "Brightwater signed consent for Northgate", detail: shortHex(signature, 10, 8) });
-      const { txHash } = await submitPledge({
-        lender: "northgate",
-        fingerprint: fps.fingerprint,
-        softFingerprint: fps.softFingerprint,
-        borrower: borrower.current.address,
-        deadline,
-        signature,
-      });
-      setReg({ signature, txHash });
+      // "Try again" after a hiccup: if the transaction was already sent, wait for it instead of sending another.
+      let { signature, txHash } = reg;
+      if (!signature || !txHash) {
+        const consent = await signConsent(borrower.current, fps.fingerprint, northgate);
+        signature = consent.signature;
+        setReg({ signature });
+        add({ tone: "info", kind: "Signature", title: "Brightwater signed consent for Northgate", detail: shortHex(signature, 10, 8) });
+        ({ txHash } = await submitPledge({
+          lender: "northgate",
+          fingerprint: fps.fingerprint,
+          softFingerprint: fps.softFingerprint,
+          borrower: borrower.current.address,
+          deadline: consent.deadline,
+          signature,
+        }));
+        setReg({ signature, txHash });
+      }
       const fid = add({ tone: "warn", kind: "Transaction", title: "Northgate sent registerPledge()", detail: "Waiting for a block…", hash: txHash });
       const { receipt, events } = await waitForTx(txHash);
       if (!events.some((e) => e.eventName === "Pledged")) throw new Error("The transaction confirmed, but no pledge was sealed.");
@@ -139,18 +144,22 @@ export default function Demo() {
     setStep(3, "working");
     setError(3);
     try {
-      const { signature, deadline } = await signConsent(borrower.current, fps.fingerprint, elm);
-      setDbl({ signature });
-      add({ tone: "info", kind: "Signature", title: "Victor signed the same loan to Elm Street", detail: shortHex(signature, 10, 8) });
-      const { txHash } = await submitPledge({
-        lender: "elmstreet",
-        fingerprint: fps.fingerprint,
-        softFingerprint: fps.softFingerprint,
-        borrower: borrower.current.address,
-        deadline,
-        signature,
-      });
-      setDbl({ signature, txHash });
+      let { signature, txHash } = dbl;
+      if (!signature || !txHash) {
+        const consent = await signConsent(borrower.current, fps.fingerprint, elm);
+        signature = consent.signature;
+        setDbl({ signature });
+        add({ tone: "info", kind: "Signature", title: "Victor signed the same loan to Elm Street", detail: shortHex(signature, 10, 8) });
+        ({ txHash } = await submitPledge({
+          lender: "elmstreet",
+          fingerprint: fps.fingerprint,
+          softFingerprint: fps.softFingerprint,
+          borrower: borrower.current.address,
+          deadline: consent.deadline,
+          signature,
+        }));
+        setDbl({ signature, txHash });
+      }
       const fid = add({ tone: "warn", kind: "Transaction", title: "Elm Street sent registerPledge()", detail: "Waiting for a block…", hash: txHash });
       const { receipt, events } = await waitForTx(txHash);
       const attempt = events.find((e) => e.eventName === "DoublePledgeAttempt");
@@ -197,8 +206,11 @@ export default function Demo() {
     setStep(4, "working");
     setError(4);
     try {
-      const { txHash } = await submitRelease(fps.fingerprint);
-      setRel({ txHash });
+      let txHash = rel.txHash;
+      if (!txHash) {
+        ({ txHash } = await submitRelease(fps.fingerprint));
+        setRel({ txHash });
+      }
       const fid = add({ tone: "warn", kind: "Transaction", title: "Northgate sent release()", detail: "Waiting for a block…", hash: txHash });
       const { receipt, events } = await waitForTx(txHash);
       if (!events.some((e) => e.eventName === "Released")) throw new Error("The transaction confirmed, but nothing was released.");

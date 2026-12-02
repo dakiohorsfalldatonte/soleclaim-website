@@ -82,11 +82,12 @@ export function submitRelease(fingerprint: Hex) {
   return post<{ txHash: Hex; lender: Address }>("/api/release", { fingerprint });
 }
 
+/** Wait for a transaction and decode its events. (No extra block lookup: public RPCs behind the
+ *  fallback can lag a block behind each other, and the page doesn't need the block's timestamp.) */
 export async function waitForTx(hash: Hex) {
-  const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
+  const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000, retryCount: 20 });
   const events = parseEventLogs({ abi: registryAbi, logs: receipt.logs });
-  const block = await publicClient.getBlock({ blockNumber: receipt.blockNumber });
-  return { receipt, events, timestamp: Number(block.timestamp) };
+  return { receipt, events };
 }
 
 export async function checkPledge(fingerprint: Hex) {

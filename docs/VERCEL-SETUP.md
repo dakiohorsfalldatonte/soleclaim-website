@@ -1,5 +1,18 @@
 # Putting the website live on Vercel
 
+## How it is deployed now (2 Dec 2026)
+
+Live at **https://soleclaim.vercel.app** (Vercel project `soleclaim`). It is deployed from this PC with the Vercel CLI, not from GitHub, so a push does **not** redeploy by itself. To redeploy after a change:
+
+```bash
+cd web
+npx vercel@65.17.0 deploy --prod --yes   # in PowerShell use npx.cmd
+```
+
+The two lender keys are stored in the project as Sensitive production variables. `web/.vercelignore` keeps local `.env*` files out of every upload.
+
+The rest of this guide describes the alternative: importing the repo in Vercel's website.
+
 Do this after the contract is deployed on Sepolia ([DEPLOY-REMIX.md](DEPLOY-REMIX.md)). About 10 minutes.
 The site is a static Vite app plus three small serverless functions in `web/api/` (the demo relayer).
 
