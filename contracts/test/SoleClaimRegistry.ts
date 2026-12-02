@@ -220,4 +220,35 @@ describe("SoleClaimRegistry", () => {
       await registry.write.registerPledge(args, { account: elmStreet.account });
     });
   });
+
+  describe("on-chain history", () => {
+    it("records sealed, attempted and released entries in order, readable in pages", async () => {
+      await register(northgate, victor, QUAY);
+      await register(elmStreet, victor, QUAY);
+      await registry.write.release([QUAY], { account: northgate.account });
+
+      assert.equal(await registry.read.historyLength(), 3n);
+      const all = await registry.read.getHistory([0n, 10n]);
+      assert.deepEqual(all.map((r: any) => r.kind), [0, 1, 2], "Sealed, DoublePledgeAttempt, Released");
+      assert.equal(getAddress(all[0].lender), getAddress(northgate.account.address));
+      assert.equal(getAddress(all[1].lender), getAddress(elmStreet.account.address), "the attempting lender");
+      assert.equal(getAddress(all[1].borrower), getAddress(victor.account.address));
+      assert.equal(getAddress(all[2].lender), getAddress(northgate.account.address), "the releasing lender");
+      assert.ok(all.every((r: any) => r.fingerprint === QUAY && r.at > 0n));
+
+      const page = await registry.read.getHistory([1n, 1n]);
+      assert.equal(page.length, 1);
+      assert.equal(page[0].kind, 1);
+      assert.equal((await registry.read.getHistory([5n, 10n])).length, 0, "out of range returns nothing");
+    });
+
+    it("records refinancing as a release followed by a new seal", async () => {
+      await register(northgate, harbour, QUAY);
+      const { signature, deadline } = await sign(harbour, QUAY, elmStreet.account.address);
+      await registry.write.refinance([QUAY, elmStreet.account.address, deadline, signature], { account: northgate.account });
+      const all = await registry.read.getHistory([0n, 10n]);
+      assert.deepEqual(all.map((r: any) => r.kind), [0, 2, 0]);
+      assert.equal(getAddress(all[2].lender), getAddress(elmStreet.account.address));
+    });
+  });
 });

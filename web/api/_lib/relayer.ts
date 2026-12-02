@@ -24,7 +24,8 @@ const env = (k: string) => (process.env[k] ?? "").trim();
 function config() {
   const local = env("CHAIN") === "local";
   const chain = local ? hardhat : sepolia;
-  const rpc = env("RPC_URL") || (local ? "http://127.0.0.1:8545" : "https://ethereum-sepolia-rpc.publicnode.com");
+  const rpc =
+    env("RPC_URL") || (local ? "http://127.0.0.1:8545" : env("SEPOLIA_RPC_URL") || "https://ethereum-sepolia-rpc.publicnode.com");
   const contract = env("CONTRACT_ADDRESS") || env("VITE_CONTRACT_ADDRESS");
   const keys: Record<LenderId, string> = {
     northgate: env("NORTHGATE_PRIVATE_KEY"),

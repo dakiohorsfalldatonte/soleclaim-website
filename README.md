@@ -12,11 +12,11 @@ collateral from being pledged to two lenders. IB99W0 Blockchain & DLT, Warwick B
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`contracts/`](contracts) | `SoleClaimRegistry.sol` plus Hardhat tests | Done, 15 tests passing |
+| [`contracts/`](contracts) | `SoleClaimRegistry.sol` plus Hardhat tests | Done, 17 tests passing |
 | [`docs/DEPLOY-REMIX.md`](docs/DEPLOY-REMIX.md) | Step-by-step Sepolia deployment with Remix + MetaMask | Ready for the team |
 | [`brand/`](brand) | Logo mark as SVG (dark and light backgrounds) and PNG | Done |
 | [`planning/`](planning) | Website plan and competitor research | Done |
-| [`web/`](web) | The website (Vite + React + viem). Home, Live demo, Pricing and How it works done; Register, Trust, Investors, Verify deck next | In progress |
+| [`web/`](web) | The website (Vite + React + viem). All eight pages done | Done, tested on a local chain |
 | [`web/api/`](web/api) | Demo relayer (Vercel Functions): plays the two lenders and sends their transactions | Done, tested on a local chain |
 | [`docs/VERCEL-SETUP.md`](docs/VERCEL-SETUP.md) | Putting the site live on Vercel, with the secrets the relayer needs | Ready for the team |
 

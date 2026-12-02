@@ -58,6 +58,7 @@ Expand the deployed contract in Remix:
 - `approvedLender` with the Elm Street address → `true`
 - `approvedLender` with the Owner address → `false`
 - `totalSealed` → `0`
+- `historyLength` → `0`
 - `owner` → the SoleClaim Owner address
 
 Then open `https://sepolia.etherscan.io/address/<contract address>`. You should see the creation transaction.

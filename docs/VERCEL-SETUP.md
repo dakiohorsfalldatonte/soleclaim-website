@@ -23,11 +23,15 @@ work too):
 | `CONTRACT_ADDRESS` | The same address | No |
 | `NORTHGATE_PRIVATE_KEY` | Private key of the `SC Northgate` MetaMask account | **Yes: tick "Sensitive"** |
 | `ELMSTREET_PRIVATE_KEY` | Private key of the `SC Elm Street` MetaMask account | **Yes: tick "Sensitive"** |
-| `RPC_URL` | Optional. A private Sepolia RPC (e.g. Alchemy) if the public one is slow | Treat as secret |
+| `VITE_DECK_TX` | Your page-11 submission transaction hash (after 5–7 Dec). Fills in **Verify our deck** | No, it's public |
+| `SEPOLIA_RPC_URL` | Recommended. A Sepolia RPC with full history, e.g. a free Alchemy or Infura key. Public nodes forget transactions older than about a week, so this keeps **Verify our deck** working through marking | Treat as secret |
+| `RPC_URL` | Optional. A private RPC for the relayer if the public one is slow | Treat as secret |
 
 To copy a key from MetaMask: select the account → ⋮ → **Account details** → **Show private key**. Only ever do this
 for the two demo lender accounts, which hold Sepolia test ETH and nothing else. Paste the key straight into Vercel,
 never into chat, email, or any file in this repo.
+
+The public register reads the contract's own storage, so it keeps working for as long as Sepolia runs, with no indexer.
 
 Leave `VITE_CHAIN` and `CHAIN` **unset** in Vercel. (They are only for local testing against a Hardhat node.)
 

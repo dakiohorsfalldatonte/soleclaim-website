@@ -663,3 +663,328 @@
   min-height: 44px;
   width: 100%;
 }
+
+/* ---------- Register ---------- */
+.glass-light {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px -40px rgba(15, 23, 41, 0.4);
+}
+.lookup {
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 26px);
+  justify-items: start;
+  min-width: 0;
+}
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+}
+.tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.88rem var(--font-body);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 36px;
+}
+.tabs button.on {
+  background: var(--blue-500);
+  color: #fff;
+}
+.field-row.light input {
+  background: #fff;
+  color: var(--ink);
+}
+.field-row.one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lookup-result {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  width: 100%;
+}
+.lookup-result.ok {
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+  background: color-mix(in srgb, var(--ok) 6%, transparent);
+}
+.lookup-result.bad {
+  border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+  background: color-mix(in srgb, var(--bad) 6%, transparent);
+}
+.lookup-result p {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.warn-line {
+  color: var(--warn) !important;
+}
+.small {
+  font-size: 0.8rem;
+}
+.demo-error {
+  color: var(--warn);
+  font-size: 0.9rem;
+}
+.register-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+.register-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.register-stats b {
+  font: 600 1.15rem var(--font-display);
+  color: var(--fg);
+}
+.ok-text {
+  color: var(--ok) !important;
+}
+.bad-text {
+  color: var(--bad) !important;
+}
+.register-table td {
+  vertical-align: middle;
+}
+.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Verify deck ---------- */
+.verify {
+  display: grid;
+  gap: 16px;
+}
+.verify-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .verify-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.verify-card {
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 26px);
+  justify-items: start;
+  min-width: 0;
+}
+.verify-card > * {
+  max-width: 100%;
+}
+.dropzone {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 28px 20px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.dropzone:hover,
+.dropzone.over,
+.dropzone:focus-within {
+  border-color: var(--blue-500);
+  background: color-mix(in srgb, var(--blue-500) 5%, transparent);
+}
+.dropzone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dropzone b {
+  overflow-wrap: anywhere;
+}
+.dropzone span {
+  font-size: 0.85rem;
+}
+.hash-box {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.kv {
+  margin: 0;
+  display: grid;
+}
+.kv div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.88rem;
+}
+.kv dt {
+  color: var(--muted);
+}
+.kv dd {
+  margin: 0;
+}
+.wrap {
+  overflow-wrap: anywhere;
+}
+.verdict {
+  display: grid;
+  gap: 8px;
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.verdict b {
+  font: 600 var(--step-2) / 1.3 var(--font-display);
+}
+.verdict p {
+  color: var(--muted);
+}
+.verdict.ok {
+  border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+  background: color-mix(in srgb, var(--ok) 7%, var(--surface));
+}
+.verdict.ok b {
+  color: var(--ok);
+}
+.verdict.bad {
+  border-color: color-mix(in srgb, var(--bad) 50%, transparent);
+  background: color-mix(in srgb, var(--bad) 6%, var(--surface));
+}
+.verdict.bad b {
+  color: var(--bad);
+}
+.verdict.warn b {
+  color: var(--warn);
+}
+.honest-list {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+.honest-list b {
+  color: var(--fg);
+}
+
+/* ---------- Trust ---------- */
+.commitments {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 860px) {
+  .commitments {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.commitments li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.commitments li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.commitments h3 {
+  font-size: var(--step-1);
+  margin-bottom: 6px;
+}
+.commitments p {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 980px) {
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.reasons.one-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Investors ---------- */
+.kpis .stat b {
+  color: var(--blue-500);
+}
+.funds {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 20px;
+}
+.funds li {
+  display: grid;
+  gap: 8px;
+}
+.fund-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue-500), var(--blue-400));
+}

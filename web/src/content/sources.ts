@@ -134,3 +134,67 @@ export const howSources: Source[] = [
     url: "https://www.growthepie.com/answers/are-ethereum-l2-fees-getting-cheaper",
   },
 ];
+
+// Investors page.
+export const investorSources: Source[] = [
+  {
+    id: "valinor",
+    text: "Valinor $25m seed led by Castle Island Ventures with Maven 11: Fortune (30 Mar 2026).",
+    url: "https://fortune.com/2026/03/30/valinor-seed-round-25-million-crypto-private-credit-blackstone-staffers/",
+  },
+  {
+    id: "birchhill",
+    text: "Birch Hill $2.5m pre-seed co-led by ParaFi Capital and Castle Island Ventures: The Block (11 Feb 2026).",
+    url: "https://www.theblock.co/post/389399/birch-hill-raises-2-5-million-pre-seed-round-led-by-parafi-capital-and-castle-island-ventures-for-institutional-onchain-credit-infrastructure",
+  },
+  {
+    id: "fence",
+    text: "Fence $20m Series A led by Galaxy Ventures: Business Wire (29 Apr 2026).",
+    url: "https://www.businesswire.com/news/home/20260429141277/en/",
+  },
+  {
+    id: "galaxy",
+    text: "Galaxy Ventures Fund I, final close over $175m: Galaxy (26 Jun 2025).",
+    url: "https://www.galaxy.com/insights/perspectives/announcing-175m-final-close-for-galaxy-ventures-fund-i",
+  },
+  {
+    id: "illuminate",
+    text: "Illuminate Financial $135m fund, its first to target Series B and later: Osborne Clarke (Apr 2026).",
+    url: "https://www.osborneclarke.com/news/osborne-clarke-advises-illuminate-financial-135m-early-growth-fund",
+  },
+  {
+    id: "pactfi",
+    text: "PactFi $25m Series A: The Paypers (Mar 2026).",
+    url: "https://thepaypers.com/fintech/news/pactfi-raises-usd-25-million-to-build-private-credit-infrastructure",
+  },
+  {
+    id: "setpointb",
+    text: "Setpoint $31m Series B (led by 645 Ventures, with Citi and Wells Fargo): Fortune (13 Aug 2024).",
+    url: "https://fortune.com/2024/08/13/citi-and-wells-fargo-join-31-million-funding-round-for-loan-startup-setpoint/",
+  },
+  {
+    id: "lenvi",
+    text: "Lenvi ALVIN launch: Modern Lender (Sep 2026).",
+    url: "https://modernlender.co.uk/lenvi-launches-verification-software-to-protect-against-double-pledging-fraud.html",
+  },
+  {
+    id: "setpointpc",
+    text: "Setpoint PledgeCheck launch (29 Oct 2025): Business Wire via Yahoo Finance.",
+    url: "https://finance.yahoo.com/news/setpoint-launches-industry-standard-stop-143200333.html",
+  },
+  {
+    id: "monetago",
+    text: "MonetaGo live over Swift since Oct 2022: FF News.",
+    url: "https://ffnews.com/newsarticle/swift-and-monetago-deliver-major-milestone-in-fight-against-trade-finance-fraud",
+  },
+  {
+    id: "bdla",
+    text: "UK bridging loan books: £13.7bn (Q3 2025) and £11.96bn (Q3 2026, survey composition changed): BDLA via Mortgage Solutions.",
+    url: "https://www.mortgagesolutions.co.uk/specialist-lending/2026/11/19/bdla-member-lending-rises-by-28-in-q3/",
+  },
+  {
+    id: "oliverwyman",
+    text: "Oliver Wyman (Feb 2026): European asset-based finance about €4.2tn, 13% held by non-banks.",
+    url: "https://www.oliverwyman.com/our-expertise/insights/2026/feb/private-credit-next-act-europe.html",
+  },
+];

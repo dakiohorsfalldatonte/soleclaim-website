@@ -49,6 +49,24 @@ contract SoleClaimRegistry is EIP712, Ownable {
     uint256 public totalAttempts;
     uint256 public totalReleased;
 
+    /// @notice Append-only history kept in contract storage, so anyone can read the whole register
+    ///         with a free call, without relying on an indexer or on a node's event-log history.
+    enum RecordKind {
+        Sealed,
+        DoublePledgeAttempt,
+        Released
+    }
+
+    struct Record {
+        RecordKind kind;
+        uint64 at;
+        address lender; // sealing lender, attempting lender, or releasing lender
+        address borrower;
+        bytes32 fingerprint;
+    }
+
+    Record[] private _history;
+
     // ---------------------------------------------------------------------
     // Events (the public, permanent record)
     // ---------------------------------------------------------------------
@@ -128,6 +146,7 @@ contract SoleClaimRegistry is EIP712, Ownable {
             // Not sealed. A reverted transaction would leave no trace, so record it instead.
             attemptCount[fingerprint] += 1;
             totalAttempts += 1;
+            _record(RecordKind.DoublePledgeAttempt, msg.sender, borrower, fingerprint);
             emit DoublePledgeAttempt(fingerprint, existing.lender, msg.sender, borrower, signature);
             return false;
         }
@@ -218,6 +237,22 @@ contract SoleClaimRegistry is EIP712, Ownable {
         return _hashTypedDataV4(keccak256(abi.encode(PLEDGE_TYPEHASH, fingerprint, lender, borrower, nonce, deadline)));
     }
 
+    /// @notice Number of entries in the register's history.
+    function historyLength() external view returns (uint256) {
+        return _history.length;
+    }
+
+    /// @notice Read `count` history entries starting at `start` (oldest first). Out-of-range is trimmed.
+    function getHistory(uint256 start, uint256 count) external view returns (Record[] memory page) {
+        uint256 len = _history.length;
+        if (start >= len) return new Record[](0);
+        uint256 end = start + count > len ? len : start + count;
+        page = new Record[](end - start);
+        for (uint256 i = start; i < end; i++) {
+            page[i - start] = _history[i];
+        }
+    }
+
     function paused() public view returns (bool) {
         return pausedAt != 0 && block.timestamp < pausedAt + MAX_PAUSE;
     }
@@ -269,14 +304,20 @@ contract SoleClaimRegistry is EIP712, Ownable {
             chargesOnTitle[softFingerprint] = earlier + 1;
         }
         totalSealed += 1;
+        _record(RecordKind.Sealed, lender, borrower, fingerprint);
         emit Pledged(fingerprint, lender, borrower, softFingerprint, earlier);
     }
 
     function _release(bytes32 fingerprint, ReleaseRoute route) private {
-        address lender = _pledges[fingerprint].lender;
+        Pledge memory p = _pledges[fingerprint];
         delete _pledges[fingerprint];
         delete releaseRequestedAt[fingerprint];
         totalReleased += 1;
-        emit Released(fingerprint, lender, route);
+        _record(RecordKind.Released, p.lender, p.borrower, fingerprint);
+        emit Released(fingerprint, p.lender, route);
+    }
+
+    function _record(RecordKind kind, address lender, address borrower, bytes32 fingerprint) private {
+        _history.push(Record({kind: kind, at: uint64(block.timestamp), lender: lender, borrower: borrower, fingerprint: fingerprint}));
     }
 }
