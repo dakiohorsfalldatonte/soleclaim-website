@@ -19,8 +19,8 @@ work too):
 
 | Name | Value | Secret? |
 |---|---|---|
-| `VITE_CONTRACT_ADDRESS` | The deployed contract address (`0x…`) | No, it's public |
-| `CONTRACT_ADDRESS` | The same address | No |
+| `VITE_CONTRACT_ADDRESS` | Optional. The site already defaults to Group 5's deployment `0x8ae8ed66f79ca5a8668b34760a6b279b82b480cb`; set this only after a redeploy | No, it's public |
+| `CONTRACT_ADDRESS` | Optional, same as above, for the relayer | No |
 | `NORTHGATE_PRIVATE_KEY` | Private key of the `SC Northgate` MetaMask account | **Yes: tick "Sensitive"** |
 | `ELMSTREET_PRIVATE_KEY` | Private key of the `SC Elm Street` MetaMask account | **Yes: tick "Sensitive"** |
 | `VITE_DECK_TX` | Your page-11 submission transaction hash (after 5–7 Dec). Fills in **Verify our deck** | No, it's public |

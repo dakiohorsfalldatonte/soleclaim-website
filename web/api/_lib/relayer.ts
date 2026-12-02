@@ -26,7 +26,8 @@ function config() {
   const chain = local ? hardhat : sepolia;
   const rpc =
     env("RPC_URL") || (local ? "http://127.0.0.1:8545" : env("SEPOLIA_RPC_URL") || "https://ethereum-sepolia-rpc.publicnode.com");
-  const contract = env("CONTRACT_ADDRESS") || env("VITE_CONTRACT_ADDRESS");
+  // Group 5's Sepolia deployment (public); env vars override it.
+  const contract = env("CONTRACT_ADDRESS") || env("VITE_CONTRACT_ADDRESS") || (local ? "" : "0x8ae8ed66f79ca5a8668b34760a6b279b82b480cb");
   const keys: Record<LenderId, string> = {
     northgate: env("NORTHGATE_PRIVATE_KEY"),
     elmstreet: env("ELMSTREET_PRIVATE_KEY"),
@@ -114,6 +115,24 @@ function parsePledge(body: any): PledgeBody | string {
   return body as PledgeBody;
 }
 
+// Fees: Sepolia's base fee is near zero and blocks have room, so a small tip still gets into the next block.
+// Capping the tip makes the lenders' test ETH last hundreds of runs instead of a few dozen
+// (a registerPledge uses about 1M gas on Sepolia). maxFee leaves room for the base fee to double.
+const MAX_TIP_WEI = 50_000_000n; // 0.05 gwei
+const MIN_TIP_WEI = 1_000_000n; // 0.001 gwei
+async function feeOverrides(publicClient: ReturnType<typeof clients>["publicClient"]) {
+  try {
+    const [block, suggested] = await Promise.all([
+      publicClient.getBlock(),
+      publicClient.estimateMaxPriorityFeePerGas().catch(() => MAX_TIP_WEI),
+    ]);
+    const tip = suggested > MAX_TIP_WEI ? MAX_TIP_WEI : suggested < MIN_TIP_WEI ? MIN_TIP_WEI : suggested;
+    return { maxPriorityFeePerGas: tip, maxFeePerGas: (block.baseFeePerGas ?? 0n) * 2n + tip };
+  } catch {
+    return {}; // fall back to the library's own estimate
+  }
+}
+
 async function sendWithRetry(send: () => Promise<Hex>) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -175,7 +194,9 @@ export async function pledge(request: Request) {
   const args = [parsed.fingerprint, parsed.softFingerprint, parsed.borrower, BigInt(parsed.deadline), parsed.signature] as const;
   try {
     const { result } = await publicClient.simulateContract({ address: contract, abi: registryAbi, functionName: "registerPledge", args, account: lender.account });
-    const hash = await sendWithRetry(() => lender.writeContract({ address: contract, abi: registryAbi, functionName: "registerPledge", args }));
+    const hash = await sendWithRetry(async () =>
+      lender.writeContract({ address: contract, abi: registryAbi, functionName: "registerPledge", args, ...(await feeOverrides(publicClient)) }),
+    );
     return json({ txHash: hash, lender: lender.account.address, expectSealed: result });
   } catch (e) {
     return fail(400, `The contract refused the pledge: ${revertReason(e)}`);
@@ -199,7 +220,9 @@ export async function release(request: Request) {
   const lender = wallet(id);
   try {
     await publicClient.simulateContract({ address: contract, abi: registryAbi, functionName: "release", args: [body.fingerprint], account: lender.account });
-    const hash = await sendWithRetry(() => lender.writeContract({ address: contract, abi: registryAbi, functionName: "release", args: [body.fingerprint] }));
+    const hash = await sendWithRetry(async () =>
+      lender.writeContract({ address: contract, abi: registryAbi, functionName: "release", args: [body.fingerprint], ...(await feeOverrides(publicClient)) }),
+    );
     return json({ txHash: hash, lender: lender.account.address });
   } catch (e) {
     return fail(400, `The contract refused the release: ${revertReason(e)}`);
