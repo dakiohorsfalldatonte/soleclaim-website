@@ -1,0 +1,24 @@
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Hardhat
+contracts/artifacts/
+contracts/cache/
+contracts/types/
+contracts/ignition/deployments/
+
+# secrets: never commit keys
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# local tooling
+.vercel/
+.DS_Store
+Thumbs.db
+*.log

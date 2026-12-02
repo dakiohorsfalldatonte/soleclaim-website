@@ -1,0 +1,246 @@
+<title>SoleClaim Website Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 980px), plan sections in order, small cards only where items are true siblings */
+:root{
+  --bg:#F6F8FC; --surface:#FFFFFF; --fg:#0F1729; --muted:#4A5672; --line:#DCE3F0;
+  --brand:#2562E1; --brand-soft:#E6EEFD; --navy:#0B1220; --ok:#0E9F6E; --warn:#B7791F; --loss:#D92D20;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1220; --surface:#111B2E; --fg:#E8EEFA; --muted:#9AA8C4; --line:#22304A;
+  --brand:#5B8CFF; --brand-soft:#16264A; --ok:#34D399; --warn:#F2B451; --loss:#FF6B5E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1220; --surface:#111B2E; --fg:#E8EEFA; --muted:#9AA8C4; --line:#22304A;
+  --brand:#5B8CFF; --brand-soft:#16264A; --ok:#34D399; --warn:#F2B451; --loss:#FF6B5E; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+header.top{display:flex;gap:18px;align-items:center;margin-bottom:28px}
+header.top svg{flex:none}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.4vw,40px);letter-spacing:-.01em}
+h1 .c{color:var(--brand)}
+h2{font-size:22px;margin:48px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:22px 0 6px}
+p,li{max-width:70ch}
+.sub{color:var(--muted);margin:4px 0 0}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.lead{font-size:17px}
+ul{padding-left:20px} li{margin:4px 0}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--brand-soft);padding:1px 5px;border-radius:4px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h3{margin-top:0}
+.card p{margin:6px 0 0;color:var(--muted)}
+.swatches{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:54px}
+.sw div{padding:8px 10px;font-size:13px}
+.sw b{display:block;font-weight:600}
+.sw span{font-family:var(--mono);color:var(--muted);font-size:12px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:600;background:var(--brand-soft)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font:500 11px/1 var(--mono);padding:4px 7px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .loss{color:var(--loss)} .b{color:var(--brand)}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:10px 0 10px 44px;border-bottom:1px dashed var(--line);max-width:none}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font:600 13px/28px var(--display);text-align:center}
+.note{border-left:3px solid var(--warn);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.note.good{border-color:var(--ok)}
+.q{background:var(--surface);border:1px solid var(--brand);border-radius:10px;padding:14px 18px;margin:10px 0}
+.q b{font-family:var(--display)}
+.fp{font-family:var(--mono);font-size:12.5px;word-break:break-all;color:var(--muted)}
+a{color:var(--brand)}
+a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+footer{margin-top:56px;color:var(--muted);font-size:13px}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M86 30 A44 44 0 1 0 86 70" fill="none" stroke="var(--fg)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="36" fill="#2562E1"/>
+    <path d="M63 36 H42 a8 8 0 0 0 0 16 h16 a8 8 0 0 1 0 16 H37" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div>
+    <div class="eyebrow">IB99W0 · Group 5 · Plan v1 · 2 Dec 2026</div>
+    <h1>Sole<span class="c">Claim</span> website plan</h1>
+    <p class="sub">A company website with a working demo on the Sepolia testnet. For review before anything is built.</p>
+  </div>
+</header>
+
+<p class="lead">The site has one job: let an investor or assessor <b>watch a double pledge get blocked on a real blockchain</b> in under a minute, then understand the business around it. Everything else supports that moment.</p>
+
+<div class="note good"><b>Sepolia checked today (2 Dec, live RPC query):</b> Ethereum Sepolia and Base Sepolia are both producing blocks, and the instructor's SubmissionLog contract is still deployed. Some articles said Sepolia would retire on 30 Sept 2026. That has not happened, so the testnet is safe for the 10 December pitch.</div>
+
+<h2>1. Ground rules (from our final documents)</h2>
+<ul>
+  <li><b>Only final content.</b> Copy comes from the Combined Master Document (verified fact sheet, section 11 pricing), the Story Guide and SoleClaim-Slides. Nothing from the superseded PledgeSeal drafts: no Land Registry oracle, no AI asset checks, no multisig upgrades, no £3.0m.</li>
+  <li><b>Honest labels everywhere.</b> "Testnet demo, no real money" banner. Fraud cases say "alleged". Prices and targets are marked as team assumptions. Every number gets a source footnote, as on the slides.</li>
+  <li><b>Scope as decided.</b> SoleClaim is the register, not the auditor. Lenders do KYC and asset checks. The contract can't be changed. Borrowers always free. No discounts.</li>
+  <li><b>Demo vs production, said plainly.</b> In the demo the fingerprint key is a published demo key and runs in the browser. Production keeps it in a vault (v1), then splits it 2-of-3 (v2). The page says so next to the fingerprint step.</li>
+</ul>
+
+<h2>2. Design direction</h2>
+<p>Built from the logo and the Canva deck so the site and the pitch feel like one product. The theme is <b>"glass ledger"</b>: deep navy, one confident blue, clear glass panels, and hashes shown in monospace as a visible sign that nothing is hidden.</p>
+
+<h3>Palette</h3>
+<div class="swatches">
+  <div class="sw"><i style="background:#0B1220"></i><div><b>Ledger navy</b><span>#0B1220 · page ground</span></div></div>
+  <div class="sw"><i style="background:#2562E1"></i><div><b>Claim blue</b><span>#2562E1 · brand, actions</span></div></div>
+  <div class="sw"><i style="background:#8FB0FF"></i><div><b>Glass blue</b><span>#8FB0FF · highlights</span></div></div>
+  <div class="sw"><i style="background:#F6F8FC"></i><div><b>Paper</b><span>#F6F8FC · light sections</span></div></div>
+  <div class="sw"><i style="background:#0E9F6E"></i><div><b>Sealed</b><span>#0E9F6E · pledge sealed</span></div></div>
+  <div class="sw"><i style="background:#D92D20"></i><div><b>Blocked</b><span>#D92D20 · double-pledge attempt</span></div></div>
+  <div class="sw"><i style="background:#B7791F"></i><div><b>Soft match</b><span>#B7791F · warning only</span></div></div>
+</div>
+<p>Green, red and amber are reserved for pledge states (sealed, blocked, soft-fingerprint warning) and never used as decoration. That way the colour itself carries meaning in the demo.</p>
+
+<h3>Typography</h3>
+<div class="grid">
+  <div class="card"><h3 style="font-family:var(--display);font-size:22px">Space Grotesk</h3><p>Headlines. Geometric like the deck's display face, with slightly technical letterforms.</p></div>
+  <div class="card"><h3 style="font-family:var(--body);font-size:20px;font-weight:600">Inter</h3><p>Body text, tables, pricing. Highly legible at small sizes.</p></div>
+  <div class="card"><h3 style="font-family:var(--mono);font-size:17px;font-weight:500">JetBrains Mono</h3><p>Fingerprints, addresses, tx hashes, block numbers. Transparency made visible.</p></div>
+</div>
+
+<h3>Signature moments (one per page, not everywhere)</h3>
+<ul>
+  <li><b>The seal.</b> The logo's continuous-line "S" draws itself, then the open "C" ring closes around it when a pledge is sealed. If a second pledge is tried, the ring stays closed and the attempt flashes red: "one asset, one claim" as a motion.</li>
+  <li><b>Light streaks.</b> The deck's vertical glass streaks reused as a slow ambient hero background (CSS only, turned off for reduced motion).</li>
+  <li><b>Live ledger ticker.</b> The latest real events from our Sepolia contract, with block numbers that link to Etherscan.</li>
+</ul>
+
+<h3>Trust and transparency signals</h3>
+<ul>
+  <li>Contract source <b>verified on Sepolia Etherscan</b>, linked from the footer of every page. "Read the contract" shows the Solidity next to plain English.</li>
+  <li>Every demo action shows its tx hash, block number and gas cost, with an Etherscan link.</li>
+  <li>A "What we do / What we don't do" table (from the Story Guide), so the limits are as visible as the features.</li>
+  <li>Sources listed under every figure. No fake customer logos and no testimonials: we have none, so we show evidence instead.</li>
+</ul>
+
+<h2>3. What other companies do (research)</h2>
+<div class="tbl"><table>
+<tr><th>Company</th><th>What their site does well</th><th>What we take</th></tr>
+<tr><td><b>Setpoint</b> (closest rival)</td><td>Dark, serious palette. One-line thesis ("Where capital works together"). One clear CTA (book a demo).</td><td>A one-sentence hero and a single primary action: "Try the live demo".</td></tr>
+<tr><td><b>Fence</b> (asset-backed finance)</td><td>Stat strip under the hero ($1.4B, 24/7). A "live" status card that shows the product working.</td><td>A stat strip built from our verified figures, and a live contract-status card in the hero.</td></tr>
+<tr><td><b>Centrifuge</b></td><td>Clean white layout, two headline metrics, and a "working with" logo row.</td><td>Light sections for reading-heavy content. Our "logo row" becomes a row of cited sources, never implied partners.</td></tr>
+<tr><td><b>Chainlink</b></td><td>Bold blue with kinetic type. Positions itself as infrastructure, not an app.</td><td>"Register, not an app": we sit underneath lenders' systems. The blue confidence suits our brand colour.</td></tr>
+<tr><td><b>Base</b></td><td>Huge plain headline, two buttons, little else above the fold.</td><td>Restraint above the fold. Detail lives further down.</td></tr>
+<tr><td><b>Figure</b></td><td>Product cards with real numbers; makes a complex lender feel simple.</td><td>Pricing as cards with the real plan limits, plus a calculator.</td></tr>
+</table></div>
+<p>Common thread across fintech and blockchain sites with high trust: plain language before jargon, visible proof (live data, stats, sources), open pricing, and one obvious next step.</p>
+<div class="note good"><b>Full research (2 Dec):</b> 13 companies, about 80 pages, in the <a href="https://claude.ai/artifact/Y5FMu4Cnj1Wh5NPpD9F631">Competitor Research page</a>. Main finding: no direct competitor (Lenvi ALVIN, Setpoint, MonetaGo, DART, Fence) explains its matching method, shows prices, or lets you try the product. That is where SoleClaim's site stands out. The changes it led to are built into section 4 below.</div>
+
+<h2>4. Sitemap and page UX</h2>
+<div class="tbl"><table>
+<tr><th>Page</th><th>Purpose</th><th>Main content</th></tr>
+<tr><td><b>Home</b></td><td>Thesis and proof in one scroll</td><td>Hero "One asset. One claim." + live contract card (latest block, pledges sealed, attempts blocked, each timed and linked to Etherscan) · "The problem" as three plain questions, then the three alleged cases (Tricolor $2.2bn, First Brands $2.3bn, MFS £1.3bn+) · 3-step how it works · comparison table with yes/no rows (own checks / central vendor / consortium / SoleClaim) · stat strip with footnotes · audience buttons (Lenders, Borrowers, Auditors &amp; buyers, Investors) · FAQ</td></tr>
+<tr><td><b>How the check works</b> (new)</td><td>The method no competitor publishes</td><td>Named inputs (Land Registry title + charge date) · keyed hash, step by step · what goes on-chain and what never leaves the lender · who-sees-what diagram · the contract's three checks next to its Solidity</td></tr>
+<tr><td><b>How it works</b></td><td>The stories, interactive</td><td>Story stepper: honest pledge → double pledge blocked → check + Watch + Verify → shared second charge → sister-company move → release routes. Then "Not covered, by design": fake assets, lenders who never joined</td></tr>
+<tr><td><b>Live demo</b></td><td>The centrepiece (see section 5)</td><td>Four roles, real Sepolia transactions, live event feed, Etherscan links</td></tr>
+<tr><td><b>Register explorer</b></td><td>"Anyone can verify"</td><td>Public table of every Pledged / DoublePledgeAttempt / Released event read straight from the chain. Paste a fingerprint to check it. Only codes visible, never names</td></tr>
+<tr><td><b>Pricing</b></td><td>Open, final prices</td><td>Lender plans (Community free → Enterprise £150k+), pay-per-check rule (5 free, then £5.50, capped at 35 a year), outsider plans (Audit, Portfolio check, Pool monitoring, rating agencies free). Calculator: enter book size → plan and yearly price. "£228m vs £75k" comparison · onboarding stages (3-month shadow trial → membership checks → 60-day backfill → live) · sample signed check report (fictional lender) · FAQ</td></tr>
+<tr><td><b>Trust &amp; security</b></td><td>Limits and safeguards</td><td>Five numbered trust points we can stand behind · do / don't table · privacy (keyed fingerprints, EDPB, key destruction) · honest limits (Coinbase sequencer, forced inclusion about 12h) · contract can't be changed, v2 alongside · audit and bug bounty plan. No certification badges we don't hold</td></tr>
+<tr><td><b>Investors</b></td><td>The ask</td><td>£2.5m seed, use of funds, milestones (M6, M12, M18, Year 3), target investors, competition table, team (Group 5)</td></tr>
+<tr><td><b>Verify our deck</b></td><td>Ties to page 11</td><td>Drop in the pitch PDF → SHA-256 computed in the browser → matched against our Submitted event on the instructor's contract. Proves the slide-10 line "this deck was hashed and sealed on-chain"</td></tr>
+</table></div>
+
+<h2>5. The live demo (centrepiece)</h2>
+<p>A guided, four-step story using the Story Guide's cast. A presenter can run it in about 45 seconds; a visitor can replay it with any title number.</p>
+<div class="grid">
+  <div class="card"><h3>Harbour Bridging <span class="pill b">borrower</span></h3><p>Signs consent to each pledge (EIP-712 signature). Pays nothing.</p></div>
+  <div class="card"><h3>Northgate Capital <span class="pill ok">lender A</span></h3><p>Growth plan. Registers the first pledge.</p></div>
+  <div class="card"><h3>Elm Street Credit <span class="pill warn">lender B</span></h3><p>Starter plan. Checks before lending; gets blocked.</p></div>
+  <div class="card"><h3>Brightwater (Victor) <span class="pill loss">fraudster</span></h3><p>Tries to pledge the same loan twice.</p></div>
+</div>
+<ol class="steps">
+  <li><b>Fingerprint.</b> Enter a title number and charge date (prefilled: <code>TGL 482193</code>, <code>3 March 2026</code>). The browser computes a keyed hash and shows it in monospace. Caption: "The address, amount and names never leave the lender."
+    <div class="fp">HMAC-SHA256(demo-key-v1, "UKCHARGE|TGL482193|2026-03-03") → 0x…</div></li>
+  <li><b>Consent + register.</b> The borrower signs. Lender A sends <code>registerPledge()</code>. The contract runs its three checks live (approved lender ✓, borrower signed ✓, fingerprint unused ✓). The ring closes: <span class="ok">Sealed to Northgate</span>, with block number and Etherscan link.</li>
+  <li><b>The double pledge.</b> Victor signs the same loan to Elm Street. Same title and date give the same fingerprint. The contract writes <code>DoublePledgeAttempt</code> instead of reverting: <span class="loss">Blocked, attempt recorded with the borrower's signature</span>. Both lenders get an alert in the feed.</li>
+  <li><b>Check, Watch and Verify.</b> Elm Street runs a free check on another loan (clean), and the held loan shows "pledged elsewhere". Northgate receives a Watch alert. Optional: release by the holding lender, then re-pledge works.</li>
+</ol>
+
+<h3>How visitors run it (decided: a link markers explore after the pitch)</h3>
+<ul>
+  <li><b>No wallet needed (default):</b> visitors click through the four steps and a small Vercel serverless relayer sends the real Sepolia transactions for them. The four role wallets (borrower, two lenders, fraudster) are pre-approved members; the borrower's consent signature is made by the relayer's demo key for that role. Each visit gets its own demo title number, so runs never collide. This mirrors the real design, where SoleClaim's relayer pays the gas.</li>
+  <li><b>Keys stay with the team:</b> the demo wallet keys are set by you as Vercel environment secrets. I write the code but never see or handle them. They hold only Sepolia test ETH.</li>
+  <li><b>Abuse limits:</b> rate limit per visitor (for example 5 runs an hour), a daily cap, and the relayer only calls our own contract's demo functions.</li>
+  <li><b>Bring your own wallet (optional):</b> connect MetaMask on Sepolia to sign as the borrower yourself and see your own address on the register.</li>
+  <li><b>If the relayer is down or out of test ETH:</b> "Replay" mode plays back real earlier transactions from a saved snapshot, still with real tx hashes and Etherscan links, and says clearly that it is a replay.</li>
+</ul>
+
+<h3>Demo smart contract (SoleClaimRegistry.sol)</h3>
+<p>The slide-6 logic, made deployable:</p>
+<ul>
+  <li><code>registerPledge(fp, borrower, deadline, sig)</code> → seals or emits <code>DoublePledgeAttempt</code> (never reverts on a duplicate).</li>
+  <li><code>holderOf(fp)</code> and <code>isPledged(fp)</code>: free reads for checks.</li>
+  <li><code>release(fp)</code> by the holding lender (the borrower-request route with a 10-day window is shown in the UI but shortened for the demo, or described only).</li>
+  <li><code>approveLender(addr)</code>: owner-only membership. No upgrade function, no delete function.</li>
+  <li>OpenZeppelin EIP712 + ECDSA for consent. Tests in Hardhat before deploying. Verified on Etherscan.</li>
+</ul>
+<div class="note"><b>Who deploys:</b> I write and test the contract and the deploy steps; one of you deploys it from Remix with MetaMask on Sepolia (the Week 8 workshop flow), so the deployer is a team wallet. I won't handle private keys or seed phrases.<br><b>Deck wording (decided):</b> the team will update the slide 6 "not deployed" wording itself once the demo contract is live. I will hand over the contract address and Etherscan link as soon as it is deployed.</div>
+
+<h2>6. Tech stack</h2>
+<div class="tbl"><table>
+<tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+<tr><td>Site</td><td>Vite + React + TypeScript, Tailwind CSS</td><td>Fast static build, no server needed, easy to host free</td></tr>
+<tr><td>Chain access</td><td>viem (reads, writes, EIP-712), public Sepolia RPC with a backup RPC</td><td>Small, typed, current standard. Two RPCs so one outage doesn't kill the demo</td></tr>
+<tr><td>Relayer</td><td>One Vercel serverless function (Node, viem) with rate limiting</td><td>Lets markers run real transactions without a wallet; keys live in Vercel secrets</td></tr>
+<tr><td>Wallet (optional)</td><td>Injected MetaMask on Sepolia</td><td>No WalletConnect project ID or sign-up needed</td></tr>
+<tr><td>Contract</td><td>Solidity 0.8.24, OpenZeppelin, Hardhat tests, deployed via Remix</td><td>Matches the Week 8 workshop the markers know</td></tr>
+<tr><td>Motion</td><td>CSS + small SVG animations (the seal), Framer Motion only if needed</td><td>Light page, respects reduced motion</td></tr>
+<tr><td>Hosting</td><td>Vercel (decided), free plan. Files live in <code>soleclaim website/</code></td><td>Static site plus the relayer function in one project. A claude.ai artifact can't reach the chain or MetaMask reliably</td></tr>
+<tr><td>Chain</td><td>Ethereum Sepolia (decided), chain ID 11155111</td><td>Same network as the course and the page-11 submission</td></tr>
+</table></div>
+
+<h2>7. Tools, plugins and MCPs</h2>
+<div class="grid">
+  <div class="card"><h3>Already here, will use</h3><p>Built-in browser (testing every page at phone and desktop width) · Design plugin: design-critique, accessibility-review, ux-copy · Codesign (social preview image and logo motion) · Graphify graph of our documents (fact lookups) · Artifacts (sharing previews like this one).</p></div>
+  <div class="card"><h3>Recommended to add</h3><p><b>frontend-design</b> (Anthropic): UI build quality. Optional: <b>Website Design</b> (UXKIN) for design-system references. Install from claude.ai → Customize → Plugins.</p></div>
+  <div class="card"><h3>For wallet testing</h3><p>The built-in browser can't run MetaMask. Testing the "bring your own wallet" path needs Claude in Chrome with your MetaMask on Sepolia, or you click through it yourself.</p></div>
+  <div class="card"><h3>Not needed</h3><p>Figma (needs sign-in; we design in code from the deck), Wix and site builders (can't run our contract logic), Solidity plugins (none exist; Hardhat covers it).</p></div>
+</div>
+
+<h2>8. Timeline (pitch Thu 10 Dec)</h2>
+<div class="tbl"><table>
+<tr><th>When</th><th>Work</th></tr>
+<tr><td>Wed 2 Dec</td><td>This plan, your answers to the open questions</td></tr>
+<tr><td>Thu 3 Dec</td><td>Contract + tests; design system and Home page</td></tr>
+<tr><td>Fri 4 Dec</td><td>Team deploys contract on Sepolia, creates the Vercel account and sets the demo-wallet secrets; demo and relayer wired to it</td></tr>
+<tr><td>Sat 5 Dec</td><td>How it works, Register explorer, Pricing + calculator</td></tr>
+<tr><td>Sun 6 Dec</td><td>Trust, Investors, Verify-our-deck; accessibility and copy review</td></tr>
+<tr><td>Mon 7 Dec</td><td>Deck submission day (12:00): website work pauses</td></tr>
+<tr><td>Tue 8 Dec</td><td>Deploy to the public Vercel URL, phone testing, Replay snapshot, top up demo wallets</td></tr>
+<tr><td>Wed 9 Dec</td><td>Freeze. Link ready to share with markers and investors after the pitch</td></tr>
+</table></div>
+
+<h2>9. Risks and answers</h2>
+<ul>
+  <li><b>RPC outage:</b> two RPCs, then Replay mode.</li>
+  <li><b>Demo wallets run out of test ETH:</b> each run costs a tiny amount of Sepolia ETH. Fund them from Google Cloud, Alchemy or Coinbase faucets by 8 Dec; the site shows a "replay" notice instead of failing if the balance runs low.</li>
+  <li><b>Someone spams the public demo:</b> only the relayer's approved demo wallets can register; per-visitor rate limit and a daily cap.</li>
+  <li><b>Overclaiming:</b> every page reviewed against the master document's drop list before freeze.</li>
+</ul>
+
+<h2>10. Decisions (2 Dec) and what's still open</h2>
+<div class="tbl"><table>
+<tr><th>Question</th><th>Decision</th></tr>
+<tr><td>Chain</td><td>Ethereum Sepolia</td></tr>
+<tr><td>Use on 10 Dec</td><td>A link for markers and investors to explore after the pitch (not shown live). So the demo is self-guided and needs no wallet</td></tr>
+<tr><td>Hosting</td><td>Vercel (team creates the free account)</td></tr>
+<tr><td>Deck "not deployed" wording</td><td>The team changes it themselves once the contract is live</td></tr>
+</table></div>
+<div class="q"><b>Still open: logo.</b> OK for me to redraw the logo as an SVG (same shapes and colours) so it stays sharp and can animate? The current PNGs have a known issue: the dark-slide icon has no C ring.</div>
+<div class="q"><b>Still open: team actions.</b> Who will (1) deploy the contract from Remix with MetaMask, (2) create the Vercel account, (3) get Sepolia ETH from a faucet for the four demo wallets?</div>
+
+<footer>Sources: SoleClaim Combined Master Document (30 Nov), Story Guide, SoleClaim-Slides (1 Dec), Canva deck "SoleClaim - Investor Pitch (Group 5)", Week 8 on-chain app workshop, the six company homepages above (viewed 2 Dec 2026), live Sepolia / Base Sepolia RPC queries (2 Dec 2026). Prepared with AI assistance (Claude); add to the group's AI declaration if the site is used.</footer>
+</div>

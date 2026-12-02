@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="209 57 918 918" role="img" aria-label="SoleClaim">
+  <!-- SoleClaim mark for light backgrounds: identical geometry to soleclaim-mark.svg; the white ring keeps its colour
+       and gets a thin grey #4B5563 outline so it shows on white (as agreed for the light slides). -->
+  <circle cx="668" cy="516" r="417.5" fill="#2562E1"/>
+  <path d="M 1011.33 214.38 A 457 457 0 1 0 1020.12 807.30 L 989.30 781.81 A 417 417 0 1 1 981.28 240.78 Z" fill="#FFFFFF" stroke="#4B5563" stroke-width="4" stroke-linejoin="miter"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 811 340.5 H 601 A 87.875 87.875 0 0 0 601 516.25 H 735.5 A 87.875 87.875 0 0 1 735.5 692 H 525.5" stroke="#FFFFFF" stroke-width="125"/>
+    <path d="M 811 340.5 H 601 A 87.875 87.875 0 0 0 601 516.25 H 735.5 A 87.875 87.875 0 0 1 735.5 692 H 525.5" stroke="#2562E1" stroke-width="45"/>
+  </g>
+</svg>

@@ -1,0 +1,207 @@
+<title>SoleClaim Competitor Research</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 1040px); a feature matrix up top, then one card per company, then what we change */
+:root{
+  --bg:#F6F8FC; --surface:#FFFFFF; --fg:#0F1729; --muted:#4A5672; --line:#DCE3F0;
+  --brand:#2562E1; --brand-soft:#E6EEFD; --ok:#0E9F6E; --ok-soft:#E3F6EF; --warn:#B7791F; --warn-soft:#FBF1DF; --loss:#D92D20; --loss-soft:#FCE9E7;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1220; --surface:#111B2E; --fg:#E8EEFA; --muted:#9AA8C4; --line:#22304A;
+  --brand:#5B8CFF; --brand-soft:#16264A; --ok:#34D399; --ok-soft:#0F2E26; --warn:#F2B451; --warn-soft:#33270F; --loss:#FF6B5E; --loss-soft:#3A1715; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1220; --surface:#111B2E; --fg:#E8EEFA; --muted:#9AA8C4; --line:#22304A;
+  --brand:#5B8CFF; --brand-soft:#16264A; --ok:#34D399; --ok-soft:#0F2E26; --warn:#F2B451; --warn-soft:#33270F; --loss:#FF6B5E; --loss-soft:#3A1715; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.4vw,40px);letter-spacing:-.01em}
+h2{font-size:22px;margin:48px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font-size:17px}
+p,li{max-width:72ch}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.sub{color:var(--muted);margin:6px 0 0}
+.lead{font-size:17px}
+ul{padding-left:20px} li{margin:4px 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--brand-soft);padding:1px 5px;border-radius:4px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:600;background:var(--brand-soft)}
+tr:last-child td{border-bottom:0}
+.matrix{min-width:860px}
+.matrix td{text-align:center;font:500 12.5px/1.2 var(--mono)}
+.matrix td:first-child{text-align:left;font:600 14px/1.3 var(--body)}
+.y{color:var(--ok);background:var(--ok-soft)} .n{color:var(--loss);background:var(--loss-soft)} .p{color:var(--warn);background:var(--warn-soft)}
+.matrix tr.us td{border-top:2px solid var(--brand)}
+.cards{display:grid;gap:14px}
+.co{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+.co header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:6px}
+.co .role{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.co .url{font:12.5px var(--mono);color:var(--muted)}
+.co .hl{font-family:var(--display);font-size:16px;margin:8px 0}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.two h4{margin:0 0 4px;font:600 13px/1.2 var(--display);text-transform:uppercase;letter-spacing:.05em}
+.two .take h4{color:var(--ok)} .two .beat h4{color:var(--brand)}
+.two ul{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.flag{border-left:3px solid var(--warn);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0;margin:10px 0}
+.flag b{font-family:var(--display)}
+.good{border-left-color:var(--ok)}
+ol.changes{padding-left:22px} ol.changes li{margin:8px 0}
+footer{margin-top:56px;color:var(--muted);font-size:13px}
+a{color:var(--brand)}
+</style>
+
+<div class="wrap">
+<div class="eyebrow">IB99W0 · Group 5 · Research · 2 Dec 2026</div>
+<h1>Competitor and blockchain website research</h1>
+<p class="sub">13 companies, about 80 pages read on 2 December 2026. Companion to the <a href="https://claude.ai/artifact/BQSvUyG7kKroQzXdoYeaY9">SoleClaim website plan</a>.</p>
+
+<p class="lead">Every direct competitor keeps its method hidden behind a "Book a demo" button. None explains how its matching works, none shows prices, and none lets you try the product. That is SoleClaim's opening: a site that <b>shows the check working on a public chain, publishes the method and lists its prices</b>.</p>
+
+<h2>What each site shows (direct competitors and partners)</h2>
+<div class="tbl"><table class="matrix">
+<tr><th>Company</th><th>Explains how matching works</th><th>Says who sees what</th><th>Public pricing</th><th>Try it yourself</th><th>Security page</th><th>Mentions blockchain</th><th>Private credit, UK/EU</th></tr>
+<tr><td>Lenvi ALVIN (UK)</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No (video)</td><td class="p">ISO badges only</td><td class="p">"Tokenised", undefined</td><td class="y">UK</td></tr>
+<tr><td>Setpoint PledgeCheck (US)</td><td class="p">Vague</td><td class="p">"No party sees another's data"</td><td class="n">No</td><td class="n">No</td><td class="n">None</td><td class="n">No</td><td class="n">US</td></tr>
+<tr><td>MonetaGo</td><td class="n">No</td><td class="p">Claimed, not explained</td><td class="n">No</td><td class="n">No</td><td class="p">"ISO certified"</td><td class="n">No (left DLT)</td><td class="n">Trade finance</td></tr>
+<tr><td>Figure DART (US)</td><td class="p">Partly</td><td class="n">No</td><td class="p">$17/record in a table</td><td class="n">No (login)</td><td class="n">None</td><td class="y">Yes (Provenance)</td><td class="n">US mortgages</td></tr>
+<tr><td>Fence (US)</td><td class="p">Steps, no logic</td><td class="p">Partly</td><td class="n">No</td><td class="p">Cost calculator</td><td class="y">Yes + policy</td><td class="p">Only in its policy</td><td class="p">US, some EU</td></tr>
+<tr><td>Cardo AI</td><td class="p">"Uniqueness checks"</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="p">Trust centre, NDA</td><td class="n">No</td><td class="y">EU clients</td></tr>
+<tr><td>Cascade Debt</td><td class="p">Data-tape checks</td><td class="n">No</td><td class="n">No</td><td class="p">"Watch demo"</td><td class="n">None</td><td class="n">No</td><td class="p">Global</td></tr>
+<tr><td>PactFi</td><td class="n">n/a</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="y">SOC 2, encryption</td><td class="n">No</td><td class="n">US</td></tr>
+<tr><td>Pledge Path</td><td class="n">n/a</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">None</td><td class="n">No</td><td class="n">US</td></tr>
+<tr class="us"><td>SoleClaim (planned)</td><td class="y">Yes: title + charge date, keyed hash</td><td class="y">Diagram</td><td class="y">Full price list</td><td class="y">Live Sepolia demo</td><td class="y">Honest: plans, no fake badges</td><td class="y">Yes, verifiable</td><td class="y">UK first</td></tr>
+</table></div>
+<p class="sub">Green = clearly done, amber = partly or only claimed, red = absent on the pages read. Based on the companies' own sites; their figures are their claims, not verified by us.</p>
+
+<h2>Things the team should know (may affect the deck or Q&amp;A)</h2>
+<div class="flag"><b>Setpoint's own site says "230+ customers", not "250+ lenders and originators".</b> Our "over 250" comes from the October 2025 launch press release, which is still a valid dated source. Keep citing the press release with its date. If asked, say the website now counts customers differently.</div>
+<div class="flag"><b>Cardo AI now advertises "uniqueness checks" that catch double-pledging risk.</b> We list Cardo as a partner. Its check runs only on data its own clients load, so the cross-vendor argument still holds: a fraudster can use a Cardo client and a Lenvi client at once.</div>
+<div class="flag"><b>Lenvi ALVIN never says whether it matches across lenders.</b> Its page talks about one funder's portfolio. Our edge line ("only a shared, neutral register catches a fraudster using two vendors") is supported by what their own site leaves out.</div>
+<div class="flag"><b>Securitize says it has acquired River One</b>, describing it as an expansion into a "$6 trillion asset-backed finance market". This is Securitize's own claim, not verified by us. A large tokenisation player moving into asset-based finance is a "why now" signal, and also a future competitor to watch.</div>
+<div class="flag"><b>Figure DART says double-pledging is "architecturally impossible".</b> We deliberately avoid that kind of absolute claim (the master document removed "technically impossible"). DART also lists $17 per record against MERS's $24.95. That's a useful price comparison for Q&amp;A if labelled as Figure's own figures.</div>
+
+<h2>Direct competitors, one by one</h2>
+<div class="cards">
+
+<article class="co">
+<header><h3>Lenvi ALVIN</h3><span class="role">Closest UK rival</span><span class="url">lenvi.com · 13 pages</span></header>
+<p class="hl">"Automated loan verification" · "Technology built to safeguard against double pledging"</p>
+<p>Page order: gradient hero → intro video → four bullets ("Verify data, at source") → logo strip → six feature blocks → "Trust isn't proof anymore" → audit fit → other products. ALVIN isn't mentioned on Lenvi's homepage. The logos shown are Lenvi capital-markets clients, not confirmed ALVIN users. There are no ALVIN figures and no security page. The FCA line and ISO 27001, 9001 and 22301 badges sit in the footer.</p>
+<div class="chips"><span class="chip"><i style="background:linear-gradient(90deg,#E8590C,#B5179E)"></i>Orange → magenta gradient</span><span class="chip"><i style="background:#fff"></i>White body</span><span class="chip">Stock photos, line icons</span><span class="chip">YouTube intro video</span></div>
+<div class="two"><div class="take"><h4>Take</h4><ul><li>The short trust line, in our own words: "proof, not trust"</li><li>A problem-to-protection feature ladder</li><li>An FCA and status line in the footer (ours: "student project, testnet")</li></ul></div>
+<div class="beat"><h4>Beat</h4><ul><li>Name the fingerprint inputs and show who sees what</li><li>Show cross-lender matching working live</li><li>Publish prices and a security page</li></ul></div></div>
+</article>
+
+<article class="co">
+<header><h3>Setpoint PledgeCheck</h3><span class="role">US, best funded</span><span class="url">setpoint.io · 10 pages</span></header>
+<p class="hl">"Set the new standard for collateral integrity"</p>
+<p>Page order: H1 and product image → "The Problem" ("No one can prove it's accurate") with three questions → "Our Approach" in three numbered steps → borrower and lender benefit cards → FAQ → "Get an expert walkthrough". The site uses wording like "proof, not a promise" and "trust to truth". Borrowers receive a "validation certification". There's no architecture description, no SOC 2 badge and no pricing. The homepage logo wall has about 22 names (Citi, Wells Fargo, KKR, Ares). A long article names Tricolor and First Brands; the product page doesn't.</p>
+<div class="chips"><span class="chip"><i style="background:#0F2A1C"></i>Dark forest green</span><span class="chip"><i style="background:#6CCB6A"></i>Bright green</span><span class="chip"><i style="background:#FBF7EE"></i>Cream sections</span><span class="chip">Product screenshot hero</span><span class="chip">01/02/03 steps</span></div>
+<div class="two"><div class="take"><h4>Take</h4><ul><li>A "The Problem" section framed as three plain questions</li><li>Three numbered steps (true for us: fingerprint, register, enforce)</li><li>An FAQ on the product page</li><li>A signed certificate idea: our sample check report</li></ul></div>
+<div class="beat"><h4>Beat</h4><ul><li>"Independent" is only asserted, while Setpoint sells to both sides. Our record is publicly verifiable</li><li>US-only; no UK legal context</li><li>No pricing or security detail</li></ul></div></div>
+</article>
+
+<article class="co">
+<header><h3>MonetaGo</h3><span class="role">Trade-finance registry</span><span class="url">monetago.com · 10 pages</span></header>
+<p class="hl">"Digital public infrastructure for finance and trade"</p>
+<p>Presents itself as public infrastructure, not a product. It defines its scope well ("already financed, assigned, pledged or otherwise used") and says "institutions retain ownership of their data". It mentions confidential computing but explains no cryptography and no governance. Trust comes from a wall of industry-body logos (ICC, FCI, BAFT, ITFA, Swift), national deployments with dated figures (India TReDS, Singapore), and awards. The site is built on Squarespace; one page shows a builder error and the About page is empty.</p>
+<div class="chips"><span class="chip"><i style="background:#00263E"></i>Dark navy</span><span class="chip">Network-line imagery</span><span class="chip">Line icons, shield diagram</span></div>
+<div class="two"><div class="take"><h4>Take</h4><ul><li>The precise scope sentence ("pledged or otherwise used")</li><li>"You keep your data" framing</li><li>Dated figures from named deployments</li></ul></div>
+<div class="beat"><h4>Beat</h4><ul><li>Publish the fingerprint method and governance (who approves members, disputes)</li><li>Private credit and UK lenders are uncovered</li><li>Neutrality we can prove on-chain rather than promise</li></ul></div></div>
+</article>
+
+<article class="co">
+<header><h3>Figure DART</h3><span class="role">US blockchain lien registry</span><span class="url">figure.com/dart · provenance.io · 10 pages</span></header>
+<p class="hl">"DART is a next-generation electronic lien registry"</p>
+<p>Calm, white page that keeps "blockchain" in the subheads. Three benefit icons, a video, partner logos by group (warehouse providers, investors, originators), a comparison table against MERS (cost, auto-update, prevents double pledging) and quotes from Jefferies and WSFS. Weak points: a consumer "Find my rate" button on a B2B page, a household count that differs between pages (382K and 160K), and no public lookup or explorer.</p>
+<div class="chips"><span class="chip"><i style="background:#fff"></i>White</span><span class="chip"><i style="background:#2B2E83"></i>Indigo video panel</span><span class="chip">Icon + short benefit triad</span></div>
+<div class="two"><div class="take"><h4>Take</h4><ul><li>The comparison table against the status quo, with yes/no rows</li><li>Naming the legal basis (for us: evidence alongside Land Registry and Companies House filings)</li><li>Partner logos grouped by role</li></ul></div>
+<div class="beat"><h4>Beat</h4><ul><li>Offer a public lookup (our Register explorer)</li><li>Avoid absolutes and conflicting figures</li><li>Keep one audience per page</li></ul></div></div>
+</article>
+
+<article class="co">
+<header><h3>Fence</h3><span class="role">Potential partner</span><span class="url">fence.finance · 14 pages</span></header>
+<p class="hl">"Modern infrastructure for asset-backed finance"</p>
+<p>The strongest product storytelling of the group: a "Live" status card in the hero, a stat strip, a six-step "how it works" with each step tagged by stage (Pre-closing → Setup → Integration → Live → Ongoing), and a traditional-vs-Fence comparison. It has a cost-of-debt calculator, a cash simulator and a "What to expect" block on the contact page. On the minus side, the dashboard figures are unlabelled samples, it gives 80% and 90% savings figures on different pages, and its certifications aren't backed up on the security page. Its policy calls Fence "blockchain-enabled" but the marketing never does. It lists "registries" as a data source, so a SoleClaim API fits.</p>
+<div class="chips"><span class="chip"><i style="background:#F4EDE2"></i>Warm beige</span><span class="chip"><i style="background:#C9A15A"></i>Gold accent</span><span class="chip">Live product card</span><span class="chip">Calculators</span></div>
+<div class="two"><div class="take"><h4>Take</h4><ul><li>A live card in the hero (ours shows real Sepolia contract status)</li><li>Stage-tagged onboarding: shadow trial → join → 60-day backfill → live</li><li>Calculator: our plan-by-book-size tool</li></ul></div>
+<div class="beat"><h4>Beat</h4><ul><li>Label every demo figure as demo data</li><li>One consistent number per claim, with a footnote</li><li>Say exactly what is on-chain</li></ul></div></div>
+</article>
+
+<article class="co">
+<header><h3>Partners and adjacent tools</h3><span class="role">Cardo AI · Cascade · PactFi · Pledge Path</span><span class="url">13 pages</span></header>
+<ul>
+<li><b>Cardo AI</b> ("The operating system for asset-based finance"): the strongest UK/EU footprint (Multitude Bank, Fasanara, doValue). It now advertises uniqueness checks against double-pledging risk. Some figures conflict between pages, and placeholder text and typos are live on the site.</li>
+<li><b>Cascade Debt</b> ("independently verifies ABF/ABL data"): loan, collateral and registration checks against the data tape. Short, verb-led headline with product tiles named after the job they do.</li>
+<li><b>PactFi</b> ("Where the Institutional Private Credit Markets Transact"): a trust block naming SOC 2 Type II, AES-256 and TLS 1.3. Calendly "Book a meeting" repeated about eight times.</li>
+<li><b>Pledge Path</b> ("Streamline your asset-based lending with precision"): a one-screen site with a single "Schedule demo" button. Seed stage, backed by FINSIGHT (April 2025).</li>
+</ul>
+<p>None of them mentions blockchain, and none shows pricing. All of them could connect to a neutral register through an API, which supports the deck's "partners, not rivals" line.</p>
+</article>
+</div>
+
+<h2>What blockchain and tokenisation companies do well</h2>
+<p>Read: Chainlink, Base, Ondo, Maple, Securitize, Centrifuge (Provenance is covered above with DART).</p>
+<div class="tbl"><table>
+<tr><th>Pattern</th><th>Who does it</th><th>How SoleClaim uses it</th></tr>
+<tr><td>Timestamped live figures, each linked to its source</td><td>Chainlink ("Updated", "View metrics"), Ondo ("As of 4:00pm EST"), Base ("as of September 2026")</td><td>Live card: "Block 12,262,xxx · 6s ago · view on Etherscan"</td></tr>
+<tr><td>Footnoted figures with a disclosures block</td><td>Securitize (numbered footnotes)</td><td>Every number gets a superscript source, as on our slides</td></tr>
+<tr><td>Numbered "Trust &amp; Transparency" list</td><td>Ondo (custody, accounting, audits, audited contracts, compliance)</td><td>Trust page: five points we can actually stand behind</td></tr>
+<tr><td>Proof links next to claims</td><td>Ondo attestation reports, Chainlink Proof of Reserve, Maple "verifiable on the blockchain"</td><td>"Read the contract", "See this pledge on Etherscan"</td></tr>
+<tr><td>Three numbered steps</td><td>Ondo Nexus, Base Trading</td><td>Fingerprint → Register → Enforce</td></tr>
+<tr><td>Public fee schedule and developer sandbox</td><td>Securitize (fee schedule, "Vault Registrar Sandbox")</td><td>Our pricing page and the Sepolia demo as the "sandbox"</td></tr>
+<tr><td>Risk tables for credit readers</td><td>Maple (collateral ratio, LTV, time to liquidity)</td><td>Register explorer stats: pledges sealed, attempts blocked, releases</td></tr>
+<tr><td>Plain disclaimer near the action</td><td>Base footer, Ondo eligibility table</td><td>"Testnet demo · fictional companies · no real money" beside the demo button</td></tr>
+<tr><td>Named quotes with job titles</td><td>Ondo, Centrifuge</td><td>Not used: we have no customers. Cited sources (FCA, Bank of England, Wolters Kluwer) take their place, never presented as endorsements</td></tr>
+</table></div>
+<h3 style="margin-top:20px">Avoid</h3>
+<ul>
+<li>Yield-first or hype headlines ("Earn up to 5.3% APY", "Welcome to the Open Economy").</li>
+<li>Superlatives and absolutes ("the only", "the leader", "architecturally impossible").</li>
+<li>Unattributed social proof ("trusted by millions", "zero downtime").</li>
+<li>Crypto noise for a bank audience: token prices, memecoin categories, price tickers.</li>
+<li>Stacked promo banners. One announcement bar at most.</li>
+</ul>
+
+<h2>Visual landscape</h2>
+<div class="chips" style="margin-bottom:10px">
+<span class="chip"><i style="background:#0F2A1C"></i>Setpoint green</span>
+<span class="chip"><i style="background:linear-gradient(90deg,#E8590C,#B5179E)"></i>Lenvi gradient</span>
+<span class="chip"><i style="background:#00263E"></i>MonetaGo navy</span>
+<span class="chip"><i style="background:#F4EDE2"></i>Fence beige</span>
+<span class="chip"><i style="background:#2B2E83"></i>Figure indigo</span>
+<span class="chip"><i style="background:#375BD2"></i>Chainlink blue</span>
+<span class="chip"><i style="background:#0052FF"></i>Base blue</span>
+<span class="chip"><i style="background:#6366F1"></i>Pledge Path purple</span>
+<span class="chip"><i style="background:#2562E1"></i>SoleClaim blue</span>
+</div>
+<p>Direct competitors have picked green, orange-magenta, beige or white, which leaves navy-and-blue open in our corner of the market. MonetaGo is the only rival in dark navy, and its site is quiet and image-led. The blue sits close to Chainlink and Base, which reads as "infrastructure" to the people who know those brands. The plan's palette stands. What sets our look apart is the glass panels, hashes in monospace, and the logo's ring closing when a pledge is sealed.</p>
+
+<h2>What changes in the website plan</h2>
+<ol class="changes">
+<li><b>New page: "How the check works".</b> It names the inputs (Land Registry title + charge date), the keyed hash, what goes on-chain and what never leaves the lender, plus a who-sees-what diagram. No competitor publishes this.</li>
+<li><b>"The Problem" as three plain questions</b> on Home: Is this asset already pledged? Can anyone see it? Who would know? Then the three alleged cases.</li>
+<li><b>Comparison table</b> in the DART style: own checks / central vendor / consortium chain / SoleClaim, with yes/no rows. This extends the deck's "Why a blockchain" table.</li>
+<li><b>Live card in the hero</b> showing contract status on Sepolia: latest block, pledges sealed, attempts blocked, each with time and Etherscan link.</li>
+<li><b>Sample signed check report</b> (fictional lender), the equivalent of Setpoint's certificate, linked from Pricing and the auditor section.</li>
+<li><b>Stage-tagged onboarding</b> on Pricing: free 3-month shadow trial → membership checks → 60-day backfill → live.</li>
+<li><b>Calls to action split by audience:</b> Lenders, Borrowers, Auditors &amp; loan buyers, Investors. Main button "Try the live demo"; no fake "Book a demo".</li>
+<li><b>Footnotes and a disclosures block</b> on every page; every demo figure tagged "demo data".</li>
+<li><b>Honest Trust page:</b> no certification badges we don't have. Instead, planned audit, bug bounty, data protection impact assessment, and an unchangeable contract with a link to its source.</li>
+<li><b>FAQ on Home and Pricing</b>, reusing the master document's Q&amp;A bank.</li>
+</ol>
+
+<footer>
+<p>Method: the full text of each site's main pages was read on 2 December 2026, plus live screenshots in a browser. Not readable: MonetaGo's About page (empty), some Setpoint sub-pages (not opened), Securitize inner pages. All company figures are their own claims, not verified by us. Pledge Path background: <a href="https://www.businesswire.com/news/home/20250417666818/en">Business Wire, 17 Apr 2025</a>. Prepared with AI assistance (Claude).</p>
+</footer>
+</div>

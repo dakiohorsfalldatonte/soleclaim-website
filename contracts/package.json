@@ -1,0 +1,19 @@
+{
+  "name": "soleclaim-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SoleClaim demo register contract for the Sepolia testnet (IB99W0 Group 5).",
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-viem": "5.0.7",
+    "@openzeppelin/contracts": "5.7.0",
+    "@types/node": "24.10.1",
+    "hardhat": "3.21.2",
+    "typescript": "6.0.3",
+    "viem": "2.57.19"
+  }
+}
