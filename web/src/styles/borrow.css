@@ -361,3 +361,21 @@
   color: var(--muted);
   font-size: 0.86rem;
 }
+.wallet-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  justify-content: space-between;
+}
+.wallet-row > div {
+  display: grid;
+  gap: 2px;
+}
+.wallet .bid {
+  font: 600 var(--step-2) var(--font-mono);
+  color: var(--blue-300);
+}
+.loan-card.is-action {
+  border-left-color: var(--warn);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent);
+}

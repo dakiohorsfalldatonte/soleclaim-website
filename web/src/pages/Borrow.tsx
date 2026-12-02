@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Address } from "viem";
 import { LENDERS, lenderById, type LenderInfo } from "../content/lenders";
-import { applyForLoan, borrowerAccount, fetchMyLoans, loanAction, suggestApplication, type Loan } from "../lib/borrow";
+import { acceptOffer, applyForLoan, borrowerAccount, borrowerId, fetchMyLoans, loanAction, suggestApplication, type Loan } from "../lib/borrow";
 import { getStatus, type RelayerStatus } from "../lib/demo";
 import { contractAddress, explorer, networkLabel, shortHex } from "../lib/chain";
 import "../styles/demo.css";
@@ -33,8 +33,10 @@ function TxLink({ hash, label = "View transaction" }: { hash?: string; label?: s
 }
 
 function statusPill(l: Loan) {
-  if (l.status === "approved") return l.earlierCharges ? <span className="pill warn">Approved · 2nd charge</span> : <span className="pill ok">Approved</span>;
-  if (l.status === "blocked" && l.verify?.status === "approved") return <span className="pill ok">Approved with consent</span>;
+  if (l.status === "approved") return l.rank > 1 || l.earlierCharges ? <span className="pill warn">Approved · 2nd charge</span> : <span className="pill ok">Approved</span>;
+  if (l.status === "offer") return <span className="pill warn">Offer · sign to accept</span>;
+  if (l.status === "ready") return <span className="pill info"><span className="spin" aria-hidden /> Lender registering</span>;
+  if (l.status === "blocked" && l.decision?.outcome === "offered") return <span className="pill warn">Blocked · offer made</span>;
   if (l.status === "blocked") return <span className="pill bad">Blocked</span>;
   if (l.status === "declined") return <span className="pill bad">Declined</span>;
   if (l.status === "released") return <span className="pill info">Repaid</span>;
@@ -42,29 +44,44 @@ function statusPill(l: Loan) {
   return <span className="pill info"><span className="spin" aria-hidden /> Checking</span>;
 }
 
-function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) => void; latest: boolean }) {
+function LoanCard({
+  loan,
+  onChange,
+  latest,
+  lenderAddress,
+}: {
+  loan: Loan;
+  onChange: (l: Loan) => void;
+  latest: boolean;
+  lenderAddress: (id: string) => Address | undefined;
+}) {
   const lender = lenderById(loan.lender);
   const holder = lenderById(loan.holder);
+  const prior = lenderById(loan.priorLoan?.lender);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [note, setNote] = useState("");
 
-  const act = async (action: "claim" | "repay" | "verify", extra?: Record<string, unknown>) => {
+  const run = async (fn: () => Promise<Loan>) => {
     setBusy(true);
     setErr("");
     try {
-      onChange(await loanAction(loan.id, action, extra));
+      onChange(await fn());
     } catch (e) {
       setErr(message(e));
     } finally {
       setBusy(false);
     }
   };
-
-  const canClaim = loan.status === "approved" || (loan.status === "blocked" && loan.verify?.status === "approved");
+  const act = (action: "claim" | "repay") => run(() => loanAction(loan.id, action));
+  const accept = () => {
+    const address = lenderAddress(loan.lender);
+    if (!address) return setErr("The lender isn't connected right now.");
+    run(() => acceptOffer(loan, address));
+  };
+  const answer = loan.verify?.answer;
 
   return (
-    <article className={`loan-card glass${latest ? " is-latest" : ""}`} aria-live={latest ? "polite" : undefined}>
+    <article className={`loan-card glass${latest ? " is-latest" : ""}${loan.status === "offer" ? " is-action" : ""}`} aria-live={latest ? "polite" : undefined}>
       <header className="loan-head">
         <div>
           <b>{gbp(loan.amount)}</b> <span className="muted">from {lender?.name ?? loan.lender}</span>
@@ -77,7 +94,9 @@ function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) 
 
       {(loan.status === "sending" || loan.status === "pending") && (
         <p className="loan-msg">
-          {lender?.short} passed the value check. Now SoleClaim checks whether this exact charge is already pledged, on {networkLabel}…
+          {loan.rank > 1
+            ? `${lender?.short} is registering your second charge on ${networkLabel}…`
+            : `${lender?.short} passed the value check. Now SoleClaim checks whether this exact charge is already pledged, on ${networkLabel}…`}
         </p>
       )}
 
@@ -88,9 +107,37 @@ function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) 
         </div>
       )}
 
+      {loan.status === "offer" && (
+        <div className="loan-msg tone-warn">
+          <p>
+            <b>{lender?.short} offers you {gbp(loan.amount)} as a second charge</b>, ranking behind {prior?.short ?? "the first lender"}.
+          </p>
+          {loan.priorLoan && (
+            <p className="muted">
+              {prior?.short} confirmed its loan of {gbp(loan.priorLoan.amount)} is{" "}
+              {loan.priorLoan.amount >= loan.priorLoan.valuation ? "equal to" : `${pct(loan.priorLoan.amount / loan.priorLoan.valuation)} of`} its{" "}
+              {gbp(loan.priorLoan.valuation)} valuation. Together the two loans stay within {lender?.short}'s {pct(lender?.maxLtv ?? 0)} limit.
+            </p>
+          )}
+          {loan.reason && <p className="tone-warn-text small">{loan.reason}</p>}
+          <button className="btn btn-primary" disabled={busy} onClick={accept}>
+            Sign and accept
+          </button>
+          <p className="muted small">Your signature lets {lender?.short} register this one charge. Only your phone can give it.</p>
+        </div>
+      )}
+
+      {loan.status === "ready" && (
+        <p className="loan-msg">You signed. {lender?.short} now registers ("uploads") the second charge on {networkLabel}. Only the lender can do that.</p>
+      )}
+
       {loan.status === "approved" && (
-        <div className={`loan-msg ${loan.earlierCharges ? "tone-warn" : "tone-ok"}`}>
-          {loan.earlierCharges ? (
+        <div className={`loan-msg ${loan.rank > 1 || loan.earlierCharges ? "tone-warn" : "tone-ok"}`}>
+          {loan.rank > 1 ? (
+            <p>
+              <b>Approved as a second charge.</b> It ranks behind {prior?.short ?? "the first lender"}'s loan, which agreed to it in writing.
+            </p>
+          ) : loan.earlierCharges ? (
             <p>
               <b>Approved as a new charge.</b> There {loan.earlierCharges === 1 ? "is already 1 other charge" : `are already ${loan.earlierCharges} other charges`} on
               this title, registered on a different date, so this isn't a double pledge. {lender?.short} gets a warning to agree priority with the first lender.
@@ -107,35 +154,30 @@ function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) 
             <b>Blocked: this charge is already pledged to {holder?.name ?? "another lender"}.</b> Same title, same charge date, so the same fingerprint.
             The attempt is now on the public record.
           </p>
-          {!loan.verify && holder && (
-            <>
-              <p className="muted">
-                SoleClaim can't see values, so it can't tell an honest loan from a fraud. If {holder.short} really agreed to share this charge,
-                ask {holder.short} to confirm. Only {holder.short}'s signature counts.
-              </p>
-              <label className="bf-field">
-                <span>Message to {holder.short} (optional)</span>
-                <textarea maxLength={280} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={`We agreed a second-ranking loan with ${holder.short}.`} />
-              </label>
-              <button className="btn btn-ghost" disabled={busy} onClick={() => act("verify", { message: note })}>
-                Ask {holder.short} to confirm
-              </button>
-            </>
-          )}
-          {loan.verify?.status === "requested" && (
-            <p className="muted"><span className="spin" aria-hidden /> Waiting for {holder?.short}'s answer. No answer within 3 minutes means no.</p>
-          )}
-          {loan.verify?.status === "declined" && (
-            <p>
-              {loan.verify.by === "auto" ? `${holder?.short} didn't answer.` : `${holder?.short} said no.`} Without the holding lender's signature, the answer is no.
+          {!loan.verify && !loan.decision && holder && (
+            <p className="muted">
+              SoleClaim can't see values, so it can't tell an honest loan from a fraud. {lender?.short} can ask {holder.short} whether it has a loan
+              on this property and how much of the value it covers. Only lenders can ask, and only {holder.short}'s signed answer counts.
             </p>
           )}
-        </div>
-      )}
-      {loan.verify?.status === "approved" && (
-        <div className="loan-msg tone-ok">
-          <p><b>{holder?.short} signed its agreement</b>, so {lender?.short} can lend alongside it.</p>
-          <p className="mono small">Signature {shortHex(loan.verify.signature ?? "", 10, 8)} by {shortHex(loan.verify.signer ?? "")}</p>
+          {loan.verify?.status === "requested" && (
+            <p className="muted"><span className="spin" aria-hidden /> {lender?.short} asked {holder?.short} to confirm its loan. No answer within 5 minutes means no.</p>
+          )}
+          {loan.verify?.status === "approved" && answer && (
+            <p>
+              {holder?.short} confirmed: its loan of {gbp(answer.loanAmount)} is {answer.share >= 1 ? "equal to" : `${pct(answer.share)} of`} its{" "}
+              {gbp(answer.valuation)} valuation.{" "}
+              {loan.decision?.outcome === "offered"
+                ? `${lender?.short} made you an offer: see above.`
+                : loan.decision?.outcome === "declined"
+                  ? `${lender?.short} decided not to lend.`
+                  : `${lender?.short} is deciding.`}
+            </p>
+          )}
+          {loan.verify?.status === "declined" && (
+            <p>{loan.verify.by === "auto" ? `${holder?.short} didn't answer.` : `${holder?.short} said no.`} Without its signed answer, {lender?.short} won't lend.</p>
+          )}
+          {!loan.verify && loan.decision?.outcome === "declined" && <p>{lender?.short} declined the application.</p>}
         </div>
       )}
 
@@ -147,7 +189,7 @@ function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) 
         </p>
       )}
 
-      {canClaim && loan.status !== "released" && (
+      {loan.status === "approved" && (
         <div className="loan-actions">
           {loan.claimedAt ? (
             <p className="claimed">
@@ -158,7 +200,7 @@ function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) 
               Claim {gbp(loan.amount)} (demo money)
             </button>
           )}
-          {loan.status === "approved" && loan.release?.status !== "pending" && (
+          {loan.release?.status !== "pending" && (
             <button className="btn btn-ghost" disabled={busy} onClick={() => act("repay")}>
               Repay and release
             </button>
@@ -171,7 +213,7 @@ function LoanCard({ loan, onChange, latest }: { loan: Loan; onChange: (l: Loan) 
       {err && <p className="loan-err" role="alert">{err}</p>}
 
       <footer className="loan-foot mono">
-        <span>{loan.title}</span>
+        <span>{loan.title}{loan.rank > 1 ? ` · charge ${loan.rank}` : ""}</span>
         <span>{loan.chargeDate}</span>
         <span>Value {gbp(loan.value)}</span>
         <span>LTV {pct(loan.ltv)}</span>
@@ -202,7 +244,13 @@ export default function Borrow() {
 
   // Keep open applications up to date (the lenders' answers, the chain, the team's decisions).
   const open = loans.some(
-    (l) => l.status === "pending" || l.status === "sending" || l.verify?.status === "requested" || l.release?.status === "pending",
+    (l) =>
+      l.status === "pending" ||
+      l.status === "sending" ||
+      l.status === "ready" ||
+      l.release?.status === "pending" ||
+      // A blocked application can still turn into an offer while the lenders talk.
+      (l.status === "blocked" && !l.secondId && l.verify?.status !== "declined" && l.decision?.outcome !== "declined"),
   );
   useEffect(() => {
     if (!open) return;
@@ -219,7 +267,7 @@ export default function Borrow() {
   const overLimit = ltv > lender.maxLtv + 1e-9;
   const busy = stage !== "idle";
   const ready = Boolean(contractAddress && status?.configured && lenderAddress(form.lender));
-  const waiting = loans.some((l) => l.status === "pending" || l.status === "sending");
+  const waiting = loans.some((l) => l.status === "pending" || l.status === "sending" || l.status === "ready");
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const upsert = (l: Loan) => setLoans((ls) => [l, ...ls.filter((x) => x.id !== l.id)].sort((a, b) => b.createdAt - a.createdAt));
@@ -378,9 +426,20 @@ export default function Borrow() {
 
           <aside className="borrow-side" ref={resultsRef}>
             <div className="wallet glass">
-              <span className="eyebrow">Your demo wallet</span>
-              <b className="num">{gbp(wallet)}</b>
-              <span className="muted small">Not real money. Borrower key <span className="mono">{shortHex(me)}</span>, made in this browser.</span>
+              <div className="wallet-row">
+                <div>
+                  <span className="eyebrow">Your borrower ID</span>
+                  <b className="mono bid">{borrowerId(me)}</b>
+                </div>
+                <div>
+                  <span className="eyebrow">Demo wallet</span>
+                  <b className="num">{gbp(wallet)}</b>
+                </div>
+              </div>
+              <span className="muted small">
+                Your key was made on this phone and never leaves it. Every pledge needs its signature, and each property you use is registered
+                to you, so nobody else can pledge it on your behalf. Not real money.
+              </span>
             </div>
 
             {loans.length === 0 ? (
@@ -391,7 +450,7 @@ export default function Borrow() {
             ) : (
               <div className="loan-list">
                 {loans.map((l, i) => (
-                  <LoanCard key={l.id} loan={l} latest={i === 0} onChange={upsert} />
+                  <LoanCard key={l.id} loan={l} latest={i === 0} onChange={upsert} lenderAddress={lenderAddress} />
                 ))}
               </div>
             )}

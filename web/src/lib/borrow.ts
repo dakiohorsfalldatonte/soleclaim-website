@@ -3,45 +3,9 @@ import type { Address, Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import { makeFingerprints, signConsent } from "./demo";
 
-export type LoanStatus = "declined" | "sending" | "pending" | "approved" | "blocked" | "failed" | "released";
-export type Loan = {
-  id: string;
-  createdAt: number;
-  updatedAt: number;
-  borrower: Address;
-  company: string;
-  property: string;
-  title: string;
-  chargeDate: string;
-  value: number;
-  amount: number;
-  ltv: number;
-  lender: string;
-  fingerprint: Hex;
-  softFingerprint: Hex;
-  status: LoanStatus;
-  reason?: string;
-  txHash?: Hex;
-  block?: string;
-  decidedAt?: number;
-  earlierCharges?: number;
-  holder?: string;
-  holderAddress?: Address;
-  claimedAt?: number;
-  claimRef?: string;
-  verify?: {
-    requestedAt: number;
-    message: string;
-    status: "requested" | "approved" | "declined";
-    decidedAt?: number;
-    by?: "team" | "auto";
-    statement?: string;
-    signature?: Hex;
-    signer?: Address;
-  };
-  release?: { requestedAt: number; by: "borrower" | "team"; status: "pending" | "done" | "failed"; txHash?: Hex; at?: number; reason?: string };
-  hidden?: boolean;
-};
+export type { Loan, LoanStatus } from "../content/loan-types";
+export { borrowerId } from "../content/loan-types";
+import type { Loan } from "../content/loan-types";
 
 const KEY = "soleclaim.borrowerKey.v1";
 const IDS = "soleclaim.myLoans.v1";
@@ -101,6 +65,8 @@ export async function fetchMyLoans(): Promise<Loan[]> {
   const ids = myLoanIds();
   if (!ids.length) return [];
   const { loans } = await call<{ loans: Loan[] }>(`/api/loan?ids=${ids.join(",")}`);
+  // Offers a lender made from one of your applications arrive with it; keep them in your list.
+  for (const l of loans) if (!ids.includes(l.id)) rememberLoan(l.id);
   return loans.sort((a, b) => b.createdAt - a.createdAt);
 }
 
@@ -133,8 +99,15 @@ export async function applyForLoan(a: Application) {
   return loan;
 }
 
-/** Claim, repay, or ask the holding lender: signed with the borrower key so only you can do it. */
-export async function loanAction(id: string, action: "claim" | "repay" | "verify", extra: Record<string, unknown> = {}) {
+/** Sign a lender's second-charge offer. The lender then registers it on-chain. */
+export async function acceptOffer(offer: Loan, lenderAddress: Address) {
+  const { signature, deadline } = await signConsent(borrowerAccount(), offer.fingerprint as Hex, lenderAddress, 55);
+  const { loan } = await post<{ loan: Loan }>("/api/loan", { action: "consent", id: offer.id, deadline, signature });
+  return loan;
+}
+
+/** Claim or repay: signed with the borrower key so only you can do it. */
+export async function loanAction(id: string, action: "claim" | "repay", extra: Record<string, unknown> = {}) {
   const signature = await borrowerAccount().signMessage({ message: `SoleClaim demo: ${action} ${id}` });
   const { loan } = await post<{ loan: Loan }>("/api/loan", { action, id, signature, ...extra });
   return loan;

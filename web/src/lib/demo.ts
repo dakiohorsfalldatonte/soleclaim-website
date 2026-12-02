@@ -39,10 +39,10 @@ export async function getStatus(): Promise<RelayerStatus> {
   return r.json();
 }
 
-export async function signConsent(borrower: PrivateKeyAccount, fingerprint: Hex, lender: Address) {
+export async function signConsent(borrower: PrivateKeyAccount, fingerprint: Hex, lender: Address, minutes = 15) {
   if (!contractAddress) throw new Error("The contract is not deployed yet.");
   const nonce = await publicClient.readContract({ address: contractAddress, abi: registryAbi, functionName: "nonces", args: [borrower.address] });
-  const deadline = Math.floor(Date.now() / 1000) + 15 * 60;
+  const deadline = Math.floor(Date.now() / 1000) + minutes * 60;
   const signature = await borrower.signTypedData({
     domain: { name: "SoleClaim", version: "1", chainId: chain.id, verifyingContract: contractAddress },
     types: {

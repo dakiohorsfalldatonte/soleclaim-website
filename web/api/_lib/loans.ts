@@ -1,68 +1,37 @@
 // The interactive borrow demo: loan applications from the audience, and the lenders' side of them.
 //
 // What is on-chain and what isn't:
-//   on-chain  - the keyed fingerprint of (title, charge date), the borrower's consent signature,
+//   on-chain  - the keyed fingerprint of (title, charge date, rank), the borrower's consent signature,
 //               and whether the pledge was sealed or recorded as a double-pledge attempt.
 //   off-chain - company, property, values and loan amounts (in the store, never on the chain).
-// SoleClaim can't see or check a value. The lenders do that (their own loan-to-value policy below),
-// and a lender that wants to share a charge needs the holding lender's signed yes.
+//
+// Who does what:
+//   borrower  - applies, and signs consent with a key that only their phone holds. Every pledge needs that
+//               signature, and a property (title number) belongs to the first borrower key that uses it,
+//               so nobody can pledge someone else's property.
+//   lender    - checks the value (its own loan-to-value limit), registers ("uploads") pledges on-chain,
+//               and, when a charge is already pledged, is the only one who can ask the holding lender.
+//   holder    - answers that question with its own figures (loan amount, valuation, share of value), signed.
+// SoleClaim itself never sees a value.
 import { createHmac, randomBytes } from "node:crypto";
 import { isAddress, isHex, parseEventLogs, verifyMessage, type Address, type Hex } from "viem";
 import { registryAbi } from "../../src/lib/abi.js";
-import { DEMO_FINGERPRINT_KEY, LENDERS, lenderById } from "../../src/content/lenders.js";
+import { DEMO_FINGERPRINT_KEY, LENDERS, lenderById, type LenderInfo } from "../../src/content/lenders.js";
+import { VERIFY_TIMEOUT_MS, borrowerId, type Loan } from "../../src/content/loan-types.js";
 import { clients, config, consentMatches, fail, json, revertReason, sendAsLender, type Clients } from "./relayer.js";
 import { store, type Store } from "./store.js";
 
-export type LoanStatus = "declined" | "sending" | "pending" | "approved" | "blocked" | "failed" | "released";
-
-export type Loan = {
-  id: string;
-  createdAt: number;
-  updatedAt: number;
-  borrower: Address;
-  company: string;
-  property: string;
-  title: string;
-  chargeDate: string;
-  value: number;
-  amount: number;
-  ltv: number;
-  lender: string;
-  fingerprint: Hex;
-  softFingerprint: Hex;
-  status: LoanStatus;
-  reason?: string;
-  txHash?: Hex;
-  block?: string;
-  decidedAt?: number;
-  /** Charges already registered on the same title (a second charge, not a duplicate). */
-  earlierCharges?: number;
-  /** For a blocked application: who already holds the charge. */
-  holder?: string;
-  holderAddress?: Address;
-  claimedAt?: number;
-  claimRef?: string;
-  verify?: {
-    requestedAt: number;
-    message: string;
-    status: "requested" | "approved" | "declined";
-    decidedAt?: number;
-    by?: "team" | "auto";
-    statement?: string;
-    signature?: Hex;
-    signer?: Address;
-  };
-  release?: { requestedAt: number; by: "borrower" | "team"; status: "pending" | "done" | "failed"; txHash?: Hex; at?: number; reason?: string };
-  hidden?: boolean;
-};
+export type { Loan };
 
 const LOANS = "loans:v1";
+const TITLES = "titles:v1"; // the demo "Land Registry": title number -> owning borrower key
 const MAX_LOANS = 2000;
-const VERIFY_TIMEOUT_MS = 3 * 60 * 1000; // no answer from the holding lender means no
 const PENDING_TIMEOUT_MS = 10 * 60 * 1000;
 
 const now = () => Date.now();
+const today = () => new Date().toISOString().slice(0, 10);
 const fmtGbp = (n: number) => "£" + Math.round(n).toLocaleString("en-GB");
+const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 
 // ---------- text checks ----------
 // A short screen for words that shouldn't appear on the big screen. The team can also hide any card.
@@ -78,12 +47,17 @@ function unsafeText(s: string) {
   return BLOCKED_WORDS.some((w) => flat.includes(w));
 }
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+const money = (v: unknown) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n) : NaN;
+};
 
 // ---------- fingerprints (same as the browser's, recomputed here so the two always agree) ----------
 const normaliseTitle = (t: string) => t.toUpperCase().replace(/\s+/g, "");
 const hmac = (msg: string) => ("0x" + createHmac("sha256", DEMO_FINGERPRINT_KEY).update(msg).digest("hex")) as Hex;
-export const fingerprintsFor = (title: string, chargeDate: string) => ({
-  fingerprint: hmac(`UKCHARGE|${normaliseTitle(title)}|${chargeDate}`),
+/** A first charge is title + date. A later charge on the same day also carries its rank (its entry on the register). */
+export const fingerprintsFor = (title: string, chargeDate: string, rank = 1) => ({
+  fingerprint: hmac(`UKCHARGE|${normaliseTitle(title)}|${chargeDate}${rank > 1 ? `|${rank}` : ""}`),
   softFingerprint: hmac(`UKTITLE|${normaliseTitle(title)}`),
 });
 
@@ -100,6 +74,8 @@ export async function allLoans(s: Store) {
   const map = await s.hgetall<Loan>(LOANS);
   return Object.values(map).sort((a, b) => b.createdAt - a.createdAt);
 }
+const getLoan = (s: Store, id: unknown) => (typeof id === "string" && /^[\w-]{6,20}$/.test(id) ? s.hget<Loan>(LOANS, id) : Promise.resolve(null));
+const newId = () => randomBytes(9).toString("base64url");
 
 /** What a borrower's browser may see about its own application. */
 export function publicLoan(l: Loan) {
@@ -138,7 +114,7 @@ async function settle(s: Store, cl: Clients, loan: Loan): Promise<boolean> {
         }
       }
       changed = true;
-    } else if (now() - loan.createdAt > PENDING_TIMEOUT_MS) {
+    } else if (now() - loan.updatedAt > PENDING_TIMEOUT_MS) {
       loan.status = "failed";
       loan.reason = "The transaction wasn't mined in time.";
       changed = true;
@@ -160,7 +136,7 @@ async function settle(s: Store, cl: Clients, loan: Loan): Promise<boolean> {
     }
   }
 
-  // The holding lender didn't answer in time: without its signature, the answer is no.
+  // The holding lender didn't answer in time: without its signed answer, the answer is no.
   if (loan.verify?.status === "requested" && now() - loan.verify.requestedAt > VERIFY_TIMEOUT_MS) {
     loan.verify.status = "declined";
     loan.verify.by = "auto";
@@ -183,13 +159,25 @@ export async function settleMany(s: Store, loans: Loan[], limit = 12) {
   await Promise.all(open.map((l) => settle(s, cl, l).catch(() => false)));
 }
 
-// ---------- borrower API ----------
+// ---------- the borrower's side ----------
 async function borrowerSigned(loan: Loan, action: string, signature: unknown) {
   if (typeof signature !== "string" || !isHex(signature)) return false;
   return verifyMessage({ address: loan.borrower, message: `SoleClaim demo: ${action} ${loan.id}`, signature }).catch(() => false);
 }
 
-async function apply(s: Store, body: any, request: Request) {
+/** A consent signature for a pledge must be fresh and well-formed (the contract checks the rest). */
+function consentShape(body: any): { deadline: number; signature: Hex } | string {
+  const deadline = Number(body?.deadline);
+  const nowSec = Math.floor(now() / 1000);
+  if (!Number.isInteger(deadline) || deadline < nowSec + 60 || deadline > nowSec + 3600) return "Consent deadline must be within the next hour.";
+  if (typeof body.signature !== "string" || !isHex(body.signature) || body.signature.length !== 132) return "Signature must be 65 bytes.";
+  return { deadline, signature: body.signature as Hex };
+}
+
+/** A borrower can have one signature in flight at a time (each signature uses the next nonce of their key). */
+const inFlight = (l: Loan) => l.status === "pending" || l.status === "sending" || l.status === "ready";
+
+async function apply(s: Store, body: any) {
   const c = config();
   if (!c.ok) return fail(503, "The demo lenders aren't connected yet.");
   const lender = c.active.find((l) => l.id === body?.lender);
@@ -199,8 +187,8 @@ async function apply(s: Store, body: any, request: Request) {
   const property = clean(body.property, 90);
   const title = clean(body.title, 20);
   const chargeDate = clean(body.chargeDate, 10);
-  const value = Number(body.value);
-  const amount = Number(body.amount);
+  const value = money(body.value);
+  const amount = money(body.amount);
   if (company.length < 2) return fail(400, "Add a (fictional) company name.");
   if (property.length < 3) return fail(400, "Add a (fictional) property address.");
   if (!/^[A-Za-z]{1,3}\s?\d{1,7}$/.test(title)) return fail(400, "Title numbers look like TGL 482193: up to 3 letters, then digits.");
@@ -211,28 +199,32 @@ async function apply(s: Store, body: any, request: Request) {
 
   const borrower = body.borrower;
   if (typeof borrower !== "string" || !isAddress(borrower)) return fail(400, "Borrower must be an address.");
-  const deadline = Number(body.deadline);
-  const nowSec = Math.floor(now() / 1000);
-  if (!Number.isInteger(deadline) || deadline < nowSec || deadline > nowSec + 3600) return fail(400, "Consent deadline must be within the next hour.");
-  if (typeof body.signature !== "string" || !isHex(body.signature) || body.signature.length !== 132) return fail(400, "Signature must be 65 bytes.");
+  const consent = consentShape(body);
+  if (typeof consent === "string") return fail(400, consent);
 
   const fps = fingerprintsFor(title, chargeDate);
   if (body.fingerprint !== fps.fingerprint || body.softFingerprint !== fps.softFingerprint)
     return fail(400, "The fingerprint doesn't match the title and date.");
+
+  // The demo Land Registry: a title belongs to the first borrower key that uses it.
+  const titleKey = normaliseTitle(title);
+  const owner = await s.hget<{ owner: Address; at: number }>(TITLES, titleKey);
+  if (owner && owner.owner.toLowerCase() !== borrower.toLowerCase())
+    return fail(403, `${title.toUpperCase()} is registered to another borrower (${borrowerId(owner.owner)}). Only its owner can pledge it.`);
 
   // Fair use: per borrower key, and a cap for the whole room (everyone may share one Wi-Fi address).
   if ((await s.hit(`rl:b:${borrower.toLowerCase()}`, 600)) > 8) return fail(429, "That's a lot of loans! Wait a few minutes before the next one.");
   if ((await s.hit(`rl:all:${Math.floor(now() / 3_600_000)}`, 3600)) > 600) return fail(429, "The demo is at its hourly limit. Try again soon.");
   if ((await s.hlen(LOANS)) >= MAX_LOANS) return fail(503, "The demo is full. Ask the team to reset it.");
 
-  const busy = (await allLoans(s)).find(
-    (l) => l.borrower.toLowerCase() === borrower.toLowerCase() && (l.status === "pending" || l.status === "sending"),
-  );
-  if (busy) return fail(409, "Your last application is still being checked. Wait for its answer first.");
+  const mine = (await allLoans(s)).filter((l) => l.borrower.toLowerCase() === borrower.toLowerCase());
+  if (mine.some(inFlight)) return fail(409, "Your last signature is still being used (an application being checked, or an offer waiting for the lender). Wait for it first.");
+
+  if (!owner) await s.hset(TITLES, titleKey, { owner: borrower, at: now() });
 
   const ltv = amount / value;
   const loan: Loan = {
-    id: randomBytes(9).toString("base64url"),
+    id: newId(),
     createdAt: now(),
     updatedAt: now(),
     borrower: borrower as Address,
@@ -240,8 +232,9 @@ async function apply(s: Store, body: any, request: Request) {
     property,
     title: title.toUpperCase(),
     chargeDate,
-    value: Math.round(value),
-    amount: Math.round(amount),
+    rank: 1,
+    value,
+    amount,
     ltv,
     lender: lender.id,
     ...fps,
@@ -252,57 +245,69 @@ async function apply(s: Store, body: any, request: Request) {
   if (ltv > lender.maxLtv + 1e-9) {
     loan.status = "declined";
     loan.decidedAt = now();
-    loan.reason = `${lender.short} lends up to ${Math.round(lender.maxLtv * 100)}% of the property value. You asked for ${Math.round(ltv * 100)}% (${fmtGbp(amount)} of ${fmtGbp(value)}).`;
+    loan.reason = `${lender.short} lends up to ${pct(lender.maxLtv)} of the property value. You asked for ${pct(ltv)} (${fmtGbp(amount)} of ${fmtGbp(value)}).`;
     await save(s, loan);
     return json({ loan: publicLoan(loan) });
   }
 
-  // 2. SoleClaim: is this exact charge already pledged? The lender registers the pledge on-chain.
+  // 2. The lender registers the pledge on-chain; SoleClaim answers whether this exact charge is already pledged.
   const cl = clients();
   const lenderAddress = cl.wallet(lender.id).account.address;
-  const consent = { fingerprint: fps.fingerprint, lender: lenderAddress, borrower: borrower as Address, deadline, signature: body.signature as Hex };
-  if (!(await consentMatches(cl, consent))) return fail(400, "Your consent signature doesn't match this application.");
+  if (!(await consentMatches(cl, { fingerprint: fps.fingerprint, lender: lenderAddress, borrower: borrower as Address, ...consent })))
+    return fail(400, "Your consent signature doesn't match this application.");
 
   await save(s, loan);
+  await register(s, cl, loan, consent);
+  return json({ loan: publicLoan(loan) });
+}
+
+/** The lender "uploads" a pledge: registerPledge from the lender's own wallet, with the borrower's consent. */
+async function register(s: Store, cl: Clients, loan: Loan, consent: { deadline: number; signature: Hex }) {
   try {
-    const args = [fps.fingerprint, fps.softFingerprint, borrower as Address, BigInt(deadline), body.signature as Hex] as const;
-    loan.txHash = await sendAsLender(cl, lender.id, { functionName: "registerPledge", args });
+    const args = [loan.fingerprint, loan.softFingerprint, loan.borrower, BigInt(consent.deadline), consent.signature] as const;
+    loan.txHash = await sendAsLender(cl, loan.lender, { functionName: "registerPledge", args });
     loan.status = "pending";
   } catch (e) {
     loan.status = "failed";
     loan.reason = `The lender couldn't register it: ${revertReason(e)}`;
   }
   await save(s, loan);
-  void request;
-  return json({ loan: publicLoan(loan) });
 }
 
 async function borrowerAction(s: Store, body: any) {
-  const loan = typeof body?.id === "string" ? await s.hget<Loan>(LOANS, body.id) : null;
+  const loan = await getLoan(s, body?.id);
   if (!loan) return fail(404, "Application not found (the demo may have been reset).");
   const action = body.action as string;
-  if (!(await borrowerSigned(loan, action, body.signature))) return fail(403, "Only the borrower who applied can do that.");
   const lender = lenderById(loan.lender);
 
+  if (action === "consent") {
+    // Signing a lender's second-charge offer. The signature itself proves it's the borrower.
+    if (loan.status !== "offer") return fail(400, "There's no offer waiting for your signature.");
+    const consent = consentShape(body);
+    if (typeof consent === "string") return fail(400, consent);
+    const mine = (await allLoans(s)).filter((l) => l.borrower.toLowerCase() === loan.borrower.toLowerCase() && l.id !== loan.id);
+    if (mine.some(inFlight)) return fail(409, "Wait for your other application to finish first.");
+    const c = config();
+    if (!c.ok) return fail(503, "The demo lenders aren't connected yet.");
+    const cl = clients();
+    const ok = await consentMatches(cl, { fingerprint: loan.fingerprint, lender: cl.wallet(loan.lender).account.address, borrower: loan.borrower, ...consent });
+    if (!ok) return fail(403, "That signature isn't from the borrower on this offer.");
+    loan.consent = { ...consent, at: now() };
+    loan.status = "ready";
+    loan.reason = undefined;
+    await save(s, loan);
+    return json({ loan: publicLoan(loan) });
+  }
+
+  if (!(await borrowerSigned(loan, action, body.signature))) return fail(403, "Only the borrower who applied can do that.");
+
   if (action === "claim") {
-    const ok = loan.status === "approved" || (loan.status === "blocked" && loan.verify?.status === "approved");
-    if (!ok) return fail(400, "This loan isn't approved.");
+    if (loan.status !== "approved") return fail(400, "This loan isn't approved.");
     if (!loan.claimedAt) {
       loan.claimedAt = now();
       loan.claimRef = `DEMO-${randomBytes(3).toString("hex").toUpperCase()}`;
       await save(s, loan);
     }
-    return json({ loan: publicLoan(loan) });
-  }
-
-  if (action === "verify") {
-    if (loan.status !== "blocked") return fail(400, "Only a blocked application needs the holding lender's answer.");
-    if (loan.holder === "other" || !lenderById(loan.holder)) return fail(400, "The holding lender isn't one of the demo lenders.");
-    if (loan.verify) return json({ loan: publicLoan(loan) });
-    const message = clean(body.message, 280);
-    if (unsafeText(message)) return fail(400, "Please keep the message clean: this goes on the big screen.");
-    loan.verify = { requestedAt: now(), message, status: "requested" };
-    await save(s, loan);
     return json({ loan: publicLoan(loan) });
   }
 
@@ -329,7 +334,7 @@ async function startRelease(s: Store, loan: Loan, by: "borrower" | "team") {
   return json({ loan: publicLoan(loan) });
 }
 
-/** /api/loan: GET ?ids=a,b,c (your own applications), POST apply / claim / verify / repay. */
+/** /api/loan: GET ?ids=a,b,c (your own applications, plus any offers made from them), POST apply / consent / claim / repay. */
 export async function loanEndpoint(request: Request) {
   const s = needStore();
   if (s instanceof Response) return s;
@@ -337,21 +342,24 @@ export async function loanEndpoint(request: Request) {
   if (request.method === "GET") {
     const ids = (new URL(request.url).searchParams.get("ids") ?? "").split(",").filter((x) => /^[\w-]{6,20}$/.test(x)).slice(0, 30);
     const loans = (await Promise.all(ids.map((id) => s.hget<Loan>(LOANS, id)))).filter((l): l is Loan => Boolean(l));
-    await settleMany(s, loans);
-    return json({ loans: loans.map(publicLoan) });
+    const childIds = loans.map((l) => l.secondId).filter((id): id is string => Boolean(id) && !ids.includes(id!));
+    const children = (await Promise.all(childIds.map((id) => s.hget<Loan>(LOANS, id)))).filter((l): l is Loan => Boolean(l));
+    const all = [...loans, ...children];
+    await settleMany(s, all);
+    return json({ loans: all.map(publicLoan) });
   }
   if (request.method !== "POST") return fail(405, "Use GET or POST.");
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return fail(400, "Send a JSON body.");
   try {
-    if (body.action === "apply") return await apply(s, body, request);
+    if (body.action === "apply") return await apply(s, body);
     return await borrowerAction(s, body);
   } catch (e) {
     return fail(500, `Something went wrong: ${String((e as Error)?.message ?? e).slice(0, 160)}`);
   }
 }
 
-// ---------- team API (the lenders' dashboard) ----------
+// ---------- the lenders' side (team dashboard) ----------
 function teamAllowed(request: Request) {
   const expected = (process.env.DASHBOARD_PASSWORD ?? "").trim();
   if (!expected) return "unset" as const;
@@ -363,18 +371,154 @@ function teamAllowed(request: Request) {
   return a === b;
 }
 
-async function holderStatement(cl: Clients, loan: Loan) {
-  const holder = lenderById(loan.holder);
-  const asking = lenderById(loan.lender);
+/** Room left under the asking lender's limit, on its own valuation, once the first lender's loan is counted. */
+export function roomFor(lender: LenderInfo, value: number, priorAmount: number) {
+  return Math.max(0, Math.floor((lender.maxLtv * value - priorAmount) / 1000) * 1000);
+}
+
+async function answerStatement(cl: Clients, loan: Loan, holder: LenderInfo, asking: LenderInfo, a: { loanAmount: number; valuation: number; share: number }) {
   const statement =
-    `SoleClaim demo · ${holder?.name} confirms it agrees to ${asking?.name} lending against the charge ` +
-    `${loan.fingerprint} (borrower ${loan.borrower}). Ranking and priority are agreed between the lenders.`;
-  const account = cl.wallet(loan.holder!).account;
+    `SoleClaim demo · ${holder.name} answers ${asking.name}: we hold a loan of ${fmtGbp(a.loanAmount)} against charge ${loan.fingerprint} ` +
+    `(borrower ${loan.borrower}), ${a.share >= 1 ? "equal to" : `${pct(a.share)} of`} our valuation of ${fmtGbp(a.valuation)}. ` +
+    `We agree to ${asking.name} taking a charge that ranks behind ours.`;
+  const account = cl.wallet(holder.id).account;
   const signature = await account.signMessage!({ message: statement });
   return { statement, signature, signer: account.address };
 }
 
-/** /api/team: GET the dashboard feed, POST team actions. Needs the team password. */
+async function teamAction(s: Store, body: any) {
+  if (body.action === "login") return json({ ok: true });
+  if (body.action === "reset") {
+    if (body.confirm !== "RESET") return fail(400, "Confirm the reset.");
+    await s.del(LOANS);
+    await s.del(TITLES);
+    return json({ ok: true });
+  }
+
+  const loan = await getLoan(s, body.id);
+  if (!loan) return fail(404, "Application not found.");
+  const asking = lenderById(loan.lender);
+  const holder = lenderById(loan.holder);
+
+  switch (body.action) {
+    case "hide": {
+      loan.hidden = Boolean(body.hidden);
+      await save(s, loan);
+      return json({ loan });
+    }
+
+    case "release": {
+      if (loan.status !== "approved") return fail(400, "Only a sealed loan can be marked repaid.");
+      return startRelease(s, loan, "team");
+    }
+
+    // The asking lender (only) asks the holding lender to confirm its loan.
+    case "ask": {
+      if (loan.status !== "blocked") return fail(400, "Only a blocked application needs the holding lender's answer.");
+      if (!holder || !asking) return fail(400, "The holding lender isn't one of the demo lenders.");
+      if (loan.verify || loan.decision) return json({ loan });
+      const note = clean(body.note, 280);
+      if (unsafeText(note)) return fail(400, "Please keep the note clean: this goes on the big screen.");
+      loan.verify = { requestedAt: now(), askedBy: asking.id, note: note || undefined, status: "requested" };
+      await save(s, loan);
+      return json({ loan });
+    }
+
+    // The holding lender answers: do we have a loan, and how much of the value is it? Signed if yes.
+    case "answer": {
+      if (loan.verify?.status !== "requested" || !holder || !asking) return fail(400, "There's no open question on this application.");
+      if (body.decision === "approve") {
+        const loanAmount = money(body.loanAmount);
+        const valuation = money(body.valuation);
+        if (!(loanAmount >= 1000) || !(valuation >= 10_000) || loanAmount > valuation)
+          return fail(400, "Give your loan amount and your valuation (the loan can't be more than the valuation).");
+        const c = config();
+        if (!c.ok) return fail(503, "The demo lenders aren't connected yet.");
+        const answer = { hasLoan: true, loanAmount, valuation, share: loanAmount / valuation };
+        const signed = await answerStatement(clients(), loan, holder, asking, answer);
+        loan.verify = { ...loan.verify, status: "approved", by: "lender", decidedAt: now(), answer, ...signed };
+      } else {
+        loan.verify = { ...loan.verify, status: "declined", by: "lender", decidedAt: now() };
+      }
+      await save(s, loan);
+      return json({ loan });
+    }
+
+    // After a yes, the asking lender offers a second charge within its own limit (both loans counted).
+    case "offer": {
+      if (loan.verify?.status !== "approved" || !loan.verify.answer || !asking || !holder) return fail(400, "Wait for the holding lender's signed answer first.");
+      if (loan.decision) return json({ loan });
+      const amount = money(body.amount);
+      const room = roomFor(asking, loan.value, loan.verify.answer.loanAmount);
+      if (!(amount >= 1000)) return fail(400, "Offer at least £1,000.");
+      if (amount > room) return fail(400, `${asking.short} can lend at most ${fmtGbp(room)} here: both loans together must stay within ${pct(asking.maxLtv)} of ${fmtGbp(loan.value)}.`);
+      const all = await allLoans(s);
+      const sealedOnTitle = all.filter((l) => normaliseTitle(l.title) === normaliseTitle(loan.title) && l.status === "approved").length;
+      const rank = Math.max(2, sealedOnTitle + 1);
+      const chargeDate = today();
+      const child: Loan = {
+        id: newId(),
+        createdAt: now(),
+        updatedAt: now(),
+        borrower: loan.borrower,
+        company: loan.company,
+        property: loan.property,
+        title: loan.title,
+        chargeDate,
+        rank,
+        value: loan.value,
+        amount,
+        ltv: amount / loan.value,
+        lender: asking.id,
+        ...fingerprintsFor(loan.title, chargeDate, rank),
+        status: "offer",
+        parentId: loan.id,
+        priorLoan: { lender: holder.id, amount: loan.verify.answer.loanAmount, valuation: loan.verify.answer.valuation },
+      };
+      await save(s, child);
+      loan.secondId = child.id;
+      loan.decision = { at: now(), outcome: "offered" };
+      await save(s, loan);
+      return json({ loan, offer: child });
+    }
+
+    case "decline": {
+      if (loan.status !== "blocked" || loan.decision) return fail(400, "Nothing to decline here.");
+      loan.decision = { at: now(), outcome: "declined", reason: clean(body.reason, 140) || undefined };
+      await save(s, loan);
+      return json({ loan });
+    }
+
+    // The lender uploads the borrower-signed second charge on-chain.
+    case "register": {
+      if (loan.status !== "ready" || !loan.consent) return fail(400, "This offer isn't signed by the borrower yet.");
+      const c = config();
+      if (!c.ok) return fail(503, "The demo lenders aren't connected yet.");
+      const cl = clients();
+      const ok = await consentMatches(cl, {
+        fingerprint: loan.fingerprint,
+        lender: cl.wallet(loan.lender).account.address,
+        borrower: loan.borrower,
+        deadline: loan.consent.deadline,
+        signature: loan.consent.signature,
+      });
+      if (!ok || loan.consent.deadline * 1000 < now() + 30_000) {
+        loan.status = "offer";
+        loan.consent = undefined;
+        loan.reason = "The borrower's signature has expired or was used elsewhere. They need to sign again.";
+        await save(s, loan);
+        return fail(409, loan.reason);
+      }
+      loan.status = "sending";
+      await save(s, loan);
+      await register(s, cl, loan, loan.consent);
+      return json({ loan });
+    }
+  }
+  return fail(400, "Unknown action.");
+}
+
+/** /api/team: GET the dashboard feed, POST lender actions. Needs the team password. */
 export async function teamEndpoint(request: Request) {
   const allowed = teamAllowed(request);
   if (allowed === "unset") return fail(503, "Set DASHBOARD_PASSWORD in Vercel to open the dashboard.");
@@ -395,38 +539,9 @@ export async function teamEndpoint(request: Request) {
   if (request.method !== "POST") return fail(405, "Use GET or POST.");
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return fail(400, "Send a JSON body.");
-
-  if (body.action === "login") return json({ ok: true });
-  if (body.action === "reset") {
-    if (body.confirm !== "RESET") return fail(400, "Confirm the reset.");
-    await s.del(LOANS);
-    return json({ ok: true });
+  try {
+    return await teamAction(s, body);
+  } catch (e) {
+    return fail(500, `Something went wrong: ${String((e as Error)?.message ?? e).slice(0, 160)}`);
   }
-
-  const loan = typeof body.id === "string" ? await s.hget<Loan>(LOANS, body.id) : null;
-  if (!loan) return fail(404, "Application not found.");
-
-  if (body.action === "hide") {
-    loan.hidden = Boolean(body.hidden);
-    await save(s, loan);
-    return json({ loan });
-  }
-  if (body.action === "release") {
-    if (loan.status !== "approved") return fail(400, "Only a sealed loan can be marked repaid.");
-    return startRelease(s, loan, "team");
-  }
-  if (body.action === "verify") {
-    if (loan.verify?.status !== "requested") return fail(400, "There's no open request on this application.");
-    const c = config();
-    if (!c.ok) return fail(503, "The demo lenders aren't connected yet.");
-    if (body.decision === "approve") {
-      const signed = await holderStatement(clients(), loan);
-      loan.verify = { ...loan.verify, status: "approved", by: "team", decidedAt: now(), ...signed };
-    } else {
-      loan.verify = { ...loan.verify, status: "declined", by: "team", decidedAt: now() };
-    }
-    await save(s, loan);
-    return json({ loan });
-  }
-  return fail(400, "Unknown action.");
 }
