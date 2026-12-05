@@ -145,7 +145,7 @@
 .calc-inputs input[type="range"] {
   grid-column: 1 / -1;
   width: 100%;
-  accent-color: var(--blue-500);
+  accent-color: var(--brand);
   height: 28px;
 }
 .calc-result {
@@ -286,7 +286,7 @@
   color: var(--bad);
 }
 .versus-side.ok b {
-  color: var(--blue-500);
+  color: var(--brand);
 }
 .versus-side span {
   color: var(--muted);
@@ -366,7 +366,7 @@
   margin: 0;
   padding: 22px;
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: 0 24px 60px -36px rgba(15, 23, 41, 0.45);
   display: grid;
@@ -694,8 +694,8 @@
   color: #fff;
 }
 .field-row.light input {
-  background: #fff;
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--fg);
 }
 .field-row.one {
   grid-template-columns: minmax(0, 1fr);
@@ -810,7 +810,7 @@
 .dropzone:hover,
 .dropzone.over,
 .dropzone:focus-within {
-  border-color: var(--blue-500);
+  border-color: var(--brand);
   background: color-mix(in srgb, var(--blue-500) 5%, transparent);
 }
 .dropzone input {
@@ -950,7 +950,7 @@
 
 /* ---------- Investors ---------- */
 .kpis .stat b {
-  color: var(--blue-500);
+  color: var(--brand);
 }
 .funds {
   list-style: none;

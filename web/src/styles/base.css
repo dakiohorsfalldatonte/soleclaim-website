@@ -9,8 +9,8 @@ html {
 }
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--page);
+  color: var(--fg);
   font: 400 var(--step-0) / 1.6 var(--font-body);
   font-feature-settings: "cv11", "ss01", "ss03";
   -webkit-font-smoothing: antialiased;
@@ -43,7 +43,7 @@ p {
   text-wrap: pretty;
 }
 ::selection {
-  background: var(--blue-100);
+  background: var(--tint-line);
 }
 :focus-visible {
   outline: 2px solid var(--blue-500);

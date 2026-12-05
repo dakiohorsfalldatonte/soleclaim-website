@@ -5,8 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SoleClaim · One asset. One claim.</title>
     <meta name="description" content="A neutral register on a public blockchain that stops the same collateral being pledged to two lenders. Testnet demo on Sepolia." />
-    <meta name="theme-color" content="#0B1220" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Pick light or dark before the first paint, so the page never flashes the wrong theme.
+      (function () {
+        var t;
+        try { t = localStorage.getItem("soleclaim-theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+        if (t === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#090e1a");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

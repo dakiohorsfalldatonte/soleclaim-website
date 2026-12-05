@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Mark, Wordmark } from "./Mark";
+import { ThemeToggle } from "./ThemeToggle";
 import { contractAddress, explorer, isLocal, shortHex } from "../lib/net";
 import { VERIFIED_SOURCE } from "../config";
 
@@ -34,6 +35,7 @@ function Header() {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
         <Link to="/borrow" className="btn btn-primary btn-sm header-cta">
           Try it yourself
         </Link>

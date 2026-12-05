@@ -60,49 +60,101 @@
   --shadow: 0 1px 2px rgba(12, 21, 38, 0.05), 0 24px 60px -28px rgba(20, 45, 110, 0.28);
 }
 
-/* Section themes. Components only read these variables. */
-.band-light,
-.band-dark {
-  --bg: var(--paper);
+/* Themes. Components only read these variables, so every component works in light and dark.
+   Light is the default; <html data-theme="dark"> switches the whole site (set before first paint
+   by the script in index.html, and by the toggle in the header). */
+:root {
+  --page: var(--paper);
+  --page-tint: var(--paper-tint);
+  --bg: var(--page);
   --surface: #ffffff;
   --surface-strong: var(--paper-tint);
   --fg: var(--ink);
   --muted: var(--ink-2);
   --faint: var(--ink-3);
   --line: var(--hairline);
+  --line-strong: rgba(12, 21, 38, 0.16);
   --accent: var(--blue-500);
   --link: var(--blue-600);
+  --brand: var(--blue-500);
   --ok: var(--sealed);
   --bad: var(--blocked);
   --warn: var(--soft);
   --sunken: #f6f8fc;
   --code-fg: var(--blue-700);
-  background: var(--bg);
-  color: var(--fg);
+  --tint: var(--blue-50);
+  --tint-line: var(--blue-100);
+  --chip: rgba(12, 21, 38, 0.05);
+  --soft-fill: rgba(255, 255, 255, 0.7);
+  --header-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.55));
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-ring: rgba(12, 21, 38, 0.06);
+  --stage-bg: linear-gradient(135deg, #eaf0fd, #f4f8ff 45%, #e6f6fb);
+  --stripe-a: #eef2f8;
+  --stripe-b: #f6f8fc;
+  --aurora-a: rgba(37, 98, 225, 0.28);
+  --aurora-b: rgba(56, 189, 248, 0.2);
+  --badge-bg: #fdf6e9;
+  --badge-line: #f3e2c0;
+  --lens-glass: rgba(244, 248, 255, 0.45);
   color-scheme: light;
 }
-/* "band-dark" used to be the dark sections; it is now the soft tinted band. */
-.band-dark {
-  --bg: var(--paper-tint);
-}
 
-/* The team dashboard keeps a dark theme for the big screen. */
+:root[data-theme="dark"],
 .theme-night {
-  --bg: var(--navy-900);
-  --surface: rgba(143, 176, 255, 0.05);
-  --surface-strong: rgba(143, 176, 255, 0.09);
+  --page: #090e1a;
+  --page-tint: #0c1323;
+  --bg: var(--page);
+  --surface: #111a2c;
+  --surface-strong: #16213a;
   --fg: #e8eefa;
-  --muted: #9aa8c4;
-  --faint: #7d8bab;
-  --line: rgba(143, 176, 255, 0.16);
-  --accent: var(--blue-300);
+  --muted: #a6b3cc;
+  --faint: #8190ae;
+  --line: rgba(143, 176, 255, 0.14);
+  --line-strong: rgba(143, 176, 255, 0.26);
+  --accent: #6f9cff;
   --link: var(--blue-300);
+  --brand: #5b8ef7;
   --ok: var(--sealed-on-dark);
   --bad: var(--blocked-on-dark);
   --warn: var(--soft-on-dark);
-  --sunken: rgba(7, 13, 26, 0.55);
+  --sunken: #0b1222;
   --code-fg: var(--blue-300);
+  --tint: rgba(74, 128, 240, 0.14);
+  --tint-line: rgba(111, 156, 255, 0.3);
+  --chip: rgba(143, 176, 255, 0.09);
+  --soft-fill: rgba(143, 176, 255, 0.05);
+  --header-bg: rgba(9, 14, 26, 0.72);
+  --glass-bg: linear-gradient(160deg, rgba(32, 46, 76, 0.7), rgba(17, 26, 44, 0.5));
+  --glass-border: rgba(143, 176, 255, 0.16);
+  --glass-ring: rgba(0, 0, 0, 0.25);
+  --stage-bg: linear-gradient(135deg, #10203f, #0d1629 45%, #0a1f2b);
+  --stripe-a: #0f1829;
+  --stripe-b: #131e33;
+  --aurora-a: rgba(55, 112, 240, 0.34);
+  --aurora-b: rgba(56, 189, 248, 0.16);
+  --badge-bg: rgba(242, 180, 81, 0.1);
+  --badge-line: rgba(242, 180, 81, 0.28);
+  --lens-glass: rgba(14, 24, 44, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 60px -28px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+/* Sections only choose which background they sit on. */
+.band-light,
+.band-dark {
   background: var(--bg);
   color: var(--fg);
-  color-scheme: dark;
+}
+.band-dark {
+  --bg: var(--page-tint);
+}
+
+/* The team dashboard keeps a dark theme in both modes, for the big screen. */
+.theme-night {
+  --bg: var(--navy-900);
+  background: var(--bg);
+  color: var(--fg);
 }

@@ -3,10 +3,10 @@
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 50;
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--header-bg);
   backdrop-filter: saturate(180%) blur(16px);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
-  border-bottom: 1px solid rgba(12, 21, 38, 0.07);
+  border-bottom: 1px solid var(--line);
 }
 .site-header .container {
   display: flex;
@@ -19,7 +19,7 @@
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: var(--ink);
+  color: var(--fg);
   flex: none;
 }
 .wordmark {
@@ -27,7 +27,7 @@
   letter-spacing: -0.03em;
 }
 .wordmark .claim {
-  color: var(--blue-500);
+  color: var(--brand);
 }
 .net-badge {
   display: inline-flex;
@@ -35,8 +35,8 @@
   gap: 6px;
   font: 600 0.72rem/1 var(--font-body);
   color: var(--soft);
-  background: #fdf6e9;
-  border: 1px solid #f3e2c0;
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-line);
   padding: 5px 9px;
   border-radius: 999px;
   white-space: nowrap;
@@ -47,7 +47,7 @@
   margin-left: auto;
 }
 .nav a {
-  color: var(--ink-2);
+  color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
   font-size: 0.92rem;
@@ -57,12 +57,12 @@
   transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
 .nav a:hover {
-  color: var(--ink);
-  background: rgba(12, 21, 38, 0.05);
+  color: var(--fg);
+  background: var(--chip);
 }
 .nav a[aria-current="page"] {
-  color: var(--blue-600);
-  background: var(--blue-50);
+  color: var(--link);
+  background: var(--tint);
 }
 .header-cta {
   flex: none;
@@ -70,21 +70,66 @@
 .menu-btn {
   display: none;
   margin-left: auto;
-  background: #fff;
-  border: 1px solid var(--hairline);
-  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--fg);
   border-radius: 999px;
   padding: 8px 14px;
   font: 600 0.9rem var(--font-body);
   cursor: pointer;
+}
+/* Light / dark switch: shows a moon in light mode, a sun in dark mode. */
+.theme-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.3s var(--ease);
+}
+.theme-btn:hover {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+.theme-btn:active {
+  transform: rotate(-20deg) scale(0.94);
+}
+.theme-btn svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.25s var(--ease), transform 0.35s var(--ease);
+}
+.theme-btn .sun,
+[data-theme="dark"] .theme-btn .moon {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+}
+[data-theme="dark"] .theme-btn .sun {
+  opacity: 1;
+  transform: none;
+}
+/* Colours ease across when the theme changes, instead of snapping. */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease) !important;
 }
 @media (max-width: 960px) {
   .site-header .nav,
   .site-header .header-cta {
     display: none;
   }
+  .theme-btn {
+    margin-left: auto;
+  }
   .menu-btn {
     display: inline-flex;
+    margin-left: 0;
   }
   .site-header.open .nav {
     display: flex;
@@ -93,8 +138,8 @@
     flex-direction: column;
     gap: 2px;
     padding: 10px var(--gutter-r) 18px var(--gutter);
-    background: #fff;
-    border-bottom: 1px solid var(--hairline);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow);
   }
   .site-header.open .nav a {
@@ -140,9 +185,9 @@
   background: var(--blue-600);
 }
 .btn-ghost {
-  background: var(--surface, #fff);
-  color: var(--fg, var(--ink));
-  border-color: var(--line, var(--hairline));
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--line);
 }
 .btn-ghost:hover {
   border-color: var(--accent);
@@ -212,12 +257,12 @@
 /* ---------- Glass: only for things you can "see through" to ---------- */
 .glass {
   position: relative;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.55));
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: 0 0 0 1px rgba(12, 21, 38, 0.06), var(--shadow);
+  box-shadow: 0 0 0 1px var(--glass-ring), var(--shadow);
 }
 .theme-night .glass {
   background: linear-gradient(180deg, rgba(143, 176, 255, 0.08), rgba(143, 176, 255, 0.03));
@@ -244,7 +289,7 @@
   height: 62vmax;
   right: -14vmax;
   top: -24vmax;
-  background: radial-gradient(closest-side, rgba(37, 98, 225, 0.28), rgba(37, 98, 225, 0) 70%);
+  background: radial-gradient(closest-side, var(--aurora-a), transparent 70%);
   animation: float-a 18s ease-in-out infinite alternate;
 }
 .aurora::after {
@@ -252,7 +297,7 @@
   height: 46vmax;
   left: -16vmax;
   bottom: -26vmax;
-  background: radial-gradient(closest-side, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0) 70%);
+  background: radial-gradient(closest-side, var(--aurora-b), transparent 70%);
   animation: float-b 22s ease-in-out infinite alternate;
 }
 @keyframes float-a {
@@ -296,7 +341,7 @@
   font-weight: 700;
 }
 .hero h1 .claim {
-  color: var(--blue-500);
+  color: var(--brand);
 }
 .hero .lede {
   font-size: clamp(1.08rem, 0.98rem + 0.4vw, 1.28rem);
@@ -406,9 +451,9 @@
 /* ---------- Simple sample hash ---------- */
 .fp-sample {
   font: 0.8rem/1.5 var(--font-mono);
-  color: var(--blue-700);
-  background: var(--blue-50);
-  border: 1px solid var(--blue-100);
+  color: var(--code-fg);
+  background: var(--tint);
+  border: 1px solid var(--tint-line);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   overflow-wrap: anywhere;
@@ -468,13 +513,13 @@
   margin-top: clamp(32px, 4vw, 48px);
   padding: 22px 26px;
   border-radius: var(--radius);
-  background: var(--blue-50);
-  border: 1px solid var(--blue-100);
+  background: var(--tint);
+  border: 1px solid var(--tint-line);
   font-size: var(--step-1);
-  color: var(--ink);
+  color: var(--fg);
 }
 .callout strong {
-  color: var(--blue-700);
+  color: var(--code-fg);
 }
 
 /* ---------- Steps (how it works) ---------- */
@@ -535,9 +580,9 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--surface);
   border: 2px solid currentColor;
-  color: var(--blue-500);
+  color: var(--brand);
   font: 700 1rem var(--font-display);
   box-shadow: 0 0 0 6px var(--bg);
 }
@@ -637,7 +682,7 @@
 .ticks li {
   position: relative;
   padding-left: 30px;
-  color: var(--ink-2);
+  color: var(--muted);
   font-size: 0.97rem;
 }
 .ticks li::before {
@@ -648,7 +693,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--blue-50)
+  background: var(--tint)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.6 2.6L14 7.5' fill='none' stroke='%232562e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / 20px no-repeat;
 }
@@ -657,7 +702,7 @@
   isolation: isolate;
   padding: clamp(14px, 3vw, 32px);
   border-radius: calc(var(--radius-lg) + 8px);
-  background: linear-gradient(135deg, #eaf0fd, #f4f8ff 45%, #e6f6fb);
+  background: var(--stage-bg);
   overflow: hidden;
 }
 .stage::before {
@@ -706,8 +751,8 @@ a.feature:hover {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--blue-50);
-  color: var(--blue-500);
+  background: var(--tint);
+  color: var(--brand);
 }
 .feature h3 {
   font-size: 1.1rem;
@@ -755,10 +800,10 @@ a.feature:hover {
   border-bottom: 0;
 }
 .compare tr.us {
-  background: var(--blue-50);
+  background: var(--tint);
 }
 .compare tr.us th {
-  color: var(--blue-600);
+  color: var(--link);
 }
 .compare td.c {
   text-align: center;
@@ -791,8 +836,8 @@ a.feature:hover {
     background: var(--surface);
   }
   .compare.marks tr.us {
-    background: var(--blue-50);
-    border-color: var(--blue-100);
+    background: var(--tint);
+    border-color: var(--tint-line);
   }
   .compare.marks th,
   .compare.marks td {
@@ -981,7 +1026,7 @@ a.feature:hover {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--blue-50);
+  background: var(--tint);
   font: 500 1.2rem/1 var(--font-body);
   color: var(--accent);
   transition: transform 0.2s var(--ease);
@@ -1023,12 +1068,12 @@ a.feature:hover {
   text-wrap: balance;
 }
 .cta-panel p {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--surface);
   font-size: var(--step-1);
 }
 .cta-panel .btn-primary {
   background: #fff;
-  color: var(--blue-600);
+  color: var(--link);
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.4);
 }
 .cta-panel .btn-ghost {
@@ -1069,7 +1114,7 @@ a.feature:hover {
 }
 .sources li:target {
   color: var(--fg);
-  background: var(--blue-50);
+  background: var(--tint);
 }
 .sources-box {
   border-top: 1px solid var(--line);
@@ -1085,9 +1130,9 @@ a.feature:hover {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  border-top: 1px solid var(--hairline);
-  background: var(--paper-tint);
-  color: var(--ink);
+  border-top: 1px solid var(--line);
+  background: var(--page-tint);
+  color: var(--fg);
   padding-block: 56px calc(36px + env(safe-area-inset-bottom, 0px));
   font-size: 0.9rem;
 }
@@ -1107,7 +1152,7 @@ a.feature:hover {
 .footer-grid h4 {
   font: 600 0.85rem var(--font-body);
   letter-spacing: 0;
-  color: var(--ink);
+  color: var(--fg);
   margin-bottom: 12px;
 }
 .footer-grid ul {
@@ -1118,19 +1163,19 @@ a.feature:hover {
   gap: 9px;
 }
 .footer-grid a {
-  color: var(--ink-2);
+  color: var(--muted);
   text-decoration: none;
 }
 .footer-grid a:hover {
-  color: var(--blue-600);
+  color: var(--link);
 }
 .footer-legal {
   margin-top: 40px;
   padding-top: 20px;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--line);
   display: grid;
   gap: 8px;
-  color: var(--ink-3);
+  color: var(--faint);
   font-size: 0.8rem;
 }
 
@@ -1159,8 +1204,8 @@ a.feature:hover {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: var(--blue-50);
-  color: var(--blue-500);
+  background: var(--tint);
+  color: var(--brand);
 }
 
 .page-header .aurora {

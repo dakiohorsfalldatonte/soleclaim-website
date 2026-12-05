@@ -331,7 +331,7 @@
 }
 .dash-switch button.is-on {
   background: var(--blue-500);
-  border-color: var(--blue-500);
+  border-color: var(--brand);
 }
 .dash-switch kbd {
   font: 0.7rem var(--font-mono);
