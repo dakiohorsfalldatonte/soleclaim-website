@@ -106,13 +106,13 @@
   color: var(--muted);
 }
 .demo-state {
-  font: 500 0.72rem var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 600 0.78rem var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .demo-state.s-working {
-  color: var(--blue-300);
+  color: var(--code-fg);
 }
 .demo-state.s-done {
   color: var(--ok);
@@ -156,7 +156,7 @@
 .field-row input {
   font: 500 0.95rem var(--font-mono);
   color: var(--fg);
-  background: rgba(7, 13, 26, 0.6);
+  background: var(--sunken);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
@@ -265,7 +265,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   border-left: 3px solid var(--line);
-  background: rgba(7, 13, 26, 0.5);
+  background: var(--sunken);
   animation: feed-in 0.35s var(--ease);
   min-width: 0;
 }
@@ -280,9 +280,9 @@
   font-weight: 600;
 }
 .feed-kind {
-  font: 0.7rem var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 600 0.78rem var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .feed-detail {

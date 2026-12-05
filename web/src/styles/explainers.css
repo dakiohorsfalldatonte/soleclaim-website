@@ -1,0 +1,508 @@
+/* Interactive explainers (home page and How it works). */
+.ok-text {
+  color: var(--ok);
+}
+.bad-text {
+  color: var(--bad);
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+.sim-ic {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex: none;
+  color: #fff;
+}
+.sim-ic.ok {
+  background: var(--ok);
+}
+.sim-ic.bad {
+  background: var(--bad);
+}
+
+/* ---------- Pledge simulator ---------- */
+.sim {
+  padding: clamp(18px, 2.4vw, 26px);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.sim-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.sim-title {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sim-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(12, 21, 38, 0.05);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.sim-asset {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+}
+.sim-asset > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sim-asset b {
+  font-size: 0.95rem;
+}
+.sim-asset .muted {
+  font-size: 0.82rem;
+}
+.sim-asset-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--blue-50);
+  color: var(--blue-500);
+  flex: none;
+}
+.sim-fp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 0 4px;
+}
+.sim-fp code {
+  font: 500 0.82rem var(--font-mono);
+  color: var(--blue-700);
+  background: var(--blue-50);
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.sim-slot {
+  display: grid;
+  gap: 8px;
+  min-height: 58px;
+  align-content: center;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1.5px dashed rgba(12, 21, 38, 0.16);
+  font-size: 0.9rem;
+}
+.sim-slot > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sim-slot-empty {
+  color: var(--faint);
+  justify-content: center;
+}
+.sim-slot.is-sealed,
+.sim-slot.is-blocked {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  background: color-mix(in srgb, var(--ok) 7%, white);
+}
+.sim-slot.is-sealed {
+  animation: seal 0.6s var(--ease);
+}
+.sim-slot.is-blocked {
+  animation: shake 0.45s var(--ease);
+}
+.sim-slot-blocked {
+  color: var(--bad);
+  font-weight: 600;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--bad) 20%, transparent);
+}
+@keyframes seal {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 40%, transparent);
+  }
+  60% {
+    transform: scale(1.01);
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+.sim-lenders {
+  display: grid;
+  gap: 8px;
+}
+.sim-lender {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.sim-lender > span:nth-child(2) {
+  display: grid;
+  gap: 1px;
+}
+.sim-lender b {
+  font-size: 0.93rem;
+}
+.sim-lender .muted {
+  font-size: 0.8rem;
+}
+.sim-lender:not(:disabled):hover {
+  border-color: var(--blue-300);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.sim-lender:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.sim-lender.is-next {
+  border-color: var(--blue-400);
+  box-shadow: 0 0 0 4px var(--blue-100);
+}
+.sim-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.sim-go {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--blue-600);
+}
+.sim-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 0.86rem;
+  min-height: 22px;
+}
+.sim-hint {
+  color: var(--muted);
+  font-weight: 500;
+}
+.sim-hint.bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+.sim-actions {
+  display: flex;
+  gap: 16px;
+  font-weight: 600;
+}
+.sim-actions a {
+  text-decoration: none;
+}
+
+/* ---------- Privacy lens ---------- */
+.lens {
+  display: grid;
+  gap: 16px;
+}
+.seg {
+  display: inline-flex;
+  justify-self: start;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+}
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: none;
+  font: 600 0.86rem var(--font-body);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.seg button svg {
+  width: 17px;
+  height: 17px;
+}
+.seg button.is-on {
+  background: var(--ink);
+  color: #fff;
+}
+.lens-stage {
+  position: relative;
+  min-height: 268px;
+}
+.lens-record {
+  margin: 0;
+  display: grid;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 8px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.lens-record > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lens-record > div:last-child {
+  border-bottom: 0;
+}
+.lens-record dt {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.lens-record dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: right;
+}
+/* The glass slides over the record: everything behind it blurs, only the fingerprint stays readable. */
+.lens-glass {
+  position: absolute;
+  inset: 14px -10px -14px 10px;
+  padding: 22px;
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  background: rgba(244, 248, 255, 0.45);
+  backdrop-filter: blur(9px) saturate(150%);
+  -webkit-backdrop-filter: blur(9px) saturate(150%);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.6s var(--ease), opacity 0.4s var(--ease);
+}
+.lens-glass:not(.is-on) {
+  transform: translate3d(104%, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.lens-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--blue-600);
+}
+.lens-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(12, 21, 38, 0.06);
+  font-size: 0.86rem;
+}
+.lens-line span {
+  color: var(--muted);
+}
+.lens-line code {
+  font: 500 0.82rem var(--font-mono);
+}
+@media (max-width: 520px) {
+  .lens-glass {
+    inset: 10px -4px -10px 4px;
+    padding: 16px;
+  }
+  .lens-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}
+
+/* ---------- Equity check ---------- */
+.eq {
+  padding: clamp(18px, 2.6vw, 28px);
+  display: grid;
+  gap: 18px;
+}
+.eq-bar {
+  position: relative;
+  height: 46px;
+  border-radius: 12px;
+  background: repeating-linear-gradient(135deg, #eef2f8 0 8px, #f6f8fc 8px 16px);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.eq-lent {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(180deg, #3b74ea, var(--blue-500));
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  transition: width 0.35s var(--ease);
+  overflow: hidden;
+}
+.eq-lent i {
+  font: 600 0.78rem var(--font-body);
+  font-style: normal;
+  color: #fff;
+  white-space: nowrap;
+}
+.eq-ask {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition: left 0.35s var(--ease), width 0.35s var(--ease), background 0.3s;
+}
+.eq-ask.ok {
+  background: color-mix(in srgb, var(--ok) 80%, white);
+}
+.eq-ask.bad {
+  background: color-mix(in srgb, var(--bad) 75%, white);
+}
+.eq-over {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--bad);
+  animation: blink 1s ease-in-out infinite alternate;
+}
+@keyframes blink {
+  to {
+    opacity: 0.35;
+  }
+}
+.eq-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.eq-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.sw.lent {
+  background: var(--blue-500);
+}
+.sw.ok {
+  background: var(--ok);
+}
+.sw.bad {
+  background: var(--bad);
+}
+.eq-controls {
+  display: grid;
+  gap: 14px;
+}
+.eq-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.eq-controls b {
+  color: var(--ink);
+}
+.eq-controls input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--blue-500);
+  height: 22px;
+  margin: 0;
+}
+.eq-result {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.eq-result > div {
+  display: grid;
+  gap: 2px;
+}
+.eq-result > div > b {
+  font-size: 1rem;
+}
+.eq-result.ok {
+  background: color-mix(in srgb, var(--ok) 8%, white);
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+}
+.eq-result.ok > div > b,
+.eq-result.ok .sim-ic {
+  color: var(--ok);
+}
+.eq-result.bad {
+  background: color-mix(in srgb, var(--bad) 7%, white);
+  border: 1px solid color-mix(in srgb, var(--bad) 28%, transparent);
+}
+.eq-result.bad > div > b,
+.eq-result.bad .sim-ic {
+  color: var(--bad);
+}
+.eq-result .sim-ic {
+  background: #fff;
+  border: 1.5px solid currentColor;
+}

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Mark, Wordmark } from "./Mark";
-import { contractAddress, explorer, isLocal, shortHex } from "../lib/chain";
+import { contractAddress, explorer, isLocal, shortHex } from "../lib/net";
 import { VERIFIED_SOURCE } from "../config";
 
 const NAV = [
@@ -10,23 +10,8 @@ const NAV = [
   { to: "/borrow", label: "Borrow" },
   { to: "/register", label: "Register" },
   { to: "/pricing", label: "Pricing" },
-  { to: "/trust", label: "Trust & security" },
-  { to: "/investors", label: "Investors" },
   { to: "/team", label: "Team" },
 ];
-
-function TestnetBar() {
-  return (
-    <div className="testnet-bar" role="note">
-      <div className="container">
-        <span>
-          <b>Testnet demo</b> · {isLocal ? "Local test chain" : "Ethereum Sepolia"}
-        </span>
-        <span>Fictional companies · no real money</span>
-      </div>
-    </div>
-  );
-}
 
 function Header() {
   const [open, setOpen] = useState(false);
@@ -36,9 +21,12 @@ function Header() {
     <header className={`site-header${open ? " open" : ""}`}>
       <div className="container">
         <Link to="/" className="brand-link" aria-label="SoleClaim home">
-          <Mark size={34} />
+          <Mark size={32} />
           <Wordmark />
         </Link>
+        <span className="net-badge" title="A demonstration on a test network: fictional companies, no real money.">
+          {isLocal ? "Local test chain" : "Sepolia testnet"}
+        </span>
         <nav className="nav" id="site-nav" aria-label="Main">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to}>
@@ -46,8 +34,8 @@ function Header() {
             </NavLink>
           ))}
         </nav>
-        <Link to="/demo" className="btn btn-primary header-cta">
-          Try the live demo
+        <Link to="/borrow" className="btn btn-primary btn-sm header-cta">
+          Try it yourself
         </Link>
         <button className="menu-btn" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
           {open ? "Close" : "Menu"}
@@ -59,27 +47,27 @@ function Header() {
 
 function Footer() {
   return (
-    <footer className="site-footer band-dark">
+    <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
           <div style={{ display: "grid", gap: 14, alignContent: "start" }}>
             <Link to="/" className="brand-link" aria-label="SoleClaim home">
-              <Mark size={30} />
+              <Mark size={28} />
               <Wordmark />
             </Link>
-            <p className="muted" style={{ fontSize: "0.9rem" }}>
+            <p className="muted" style={{ fontSize: "0.9rem", maxWidth: "36ch" }}>
               One asset. One claim. A neutral register that stops the same collateral being pledged to two lenders.
             </p>
           </div>
           <div>
             <h4>Product</h4>
             <ul>
-              <li><Link to="/how-it-works">How the check works</Link></li>
+              <li><Link to="/how-it-works">How it works</Link></li>
               <li><Link to="/demo">Live demo</Link></li>
               <li><Link to="/borrow">Borrow (interactive)</Link></li>
-              <li><Link to="/dashboard">Lender dashboard (team)</Link></li>
               <li><Link to="/register">Public register</Link></li>
               <li><Link to="/pricing">Pricing</Link></li>
+              <li><Link to="/dashboard">Lender dashboard (team)</Link></li>
             </ul>
           </div>
           <div>
@@ -97,7 +85,7 @@ function Footer() {
               <li>
                 {contractAddress ? (
                   <a href={explorer.address(contractAddress)} target="_blank" rel="noreferrer">
-                    Contract {shortHex(contractAddress)} ↗
+                    Contract <span className="mono">{shortHex(contractAddress)}</span> ↗
                   </a>
                 ) : (
                   <span className="muted">Contract: awaiting deployment</span>
@@ -124,11 +112,35 @@ function Footer() {
   );
 }
 
-function ScrollToTop() {
+/** Scroll to the top on a new page, and fade sections in as they scroll into view. */
+function PageEffects() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (!hash) window.scrollTo(0, 0);
   }, [pathname, hash]);
+  useEffect(() => {
+    document.documentElement.classList.add("js");
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    const watch = () => document.querySelectorAll(".reveal:not(.is-in)").forEach((el) => io.observe(el));
+    watch();
+    // Pages that load on demand render a moment later.
+    const mo = new MutationObserver(watch);
+    mo.observe(document.getElementById("main")!, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, [pathname]);
   return null;
 }
 
@@ -136,11 +148,12 @@ export function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
-      <ScrollToTop />
-      <TestnetBar />
+      <PageEffects />
       <Header />
       <main id="main">
-        <Outlet />
+        <Suspense fallback={<div style={{ minHeight: "70vh" }} />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </>

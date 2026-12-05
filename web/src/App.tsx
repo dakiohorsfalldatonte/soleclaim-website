@@ -1,36 +1,28 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import Home from "./pages/Home";
-import Demo from "./pages/Demo";
-import HowItWorks from "./pages/HowItWorks";
-import Pricing from "./pages/Pricing";
-import Register from "./pages/Register";
-import Trust from "./pages/Trust";
-import Investors from "./pages/Investors";
-import VerifyDeck from "./pages/VerifyDeck";
-import Team from "./pages/Team";
-import Borrow from "./pages/Borrow";
 import Placeholder from "./pages/Placeholder";
 
-const soon = (eyebrow: string, title: string, summary: string) => <Placeholder eyebrow={eyebrow} title={title} summary={summary} />;
+// The home page ships with the shell. Every other page loads when it's first opened, so a phone that
+// scans the QR code only downloads what it shows (the chain library, for instance, only for the demo pages).
+const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
 
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
       { path: "/", element: <Home /> },
-      { path: "/how-it-works", element: <HowItWorks /> },
-      { path: "/demo", element: <Demo /> },
-      { path: "/borrow", element: <Borrow /> },
-      // Team-only page: loaded on demand, so visitors' phones don't download it (or the QR code library).
-      { path: "/dashboard", lazy: async () => ({ Component: (await import("./pages/Dashboard")).default }) },
-      { path: "/register", element: <Register /> },
-      { path: "/pricing", element: <Pricing /> },
-      { path: "/trust", element: <Trust /> },
-      { path: "/investors", element: <Investors /> },
-      { path: "/verify-deck", element: <VerifyDeck /> },
-      { path: "/team", element: <Team /> },
-      { path: "*", element: soon("Not found", "This page doesn't exist", "Try the home page instead.") },
+      { path: "/how-it-works", lazy: page(() => import("./pages/HowItWorks")) },
+      { path: "/demo", lazy: page(() => import("./pages/Demo")) },
+      { path: "/borrow", lazy: page(() => import("./pages/Borrow")) },
+      { path: "/dashboard", lazy: page(() => import("./pages/Dashboard")) },
+      { path: "/register", lazy: page(() => import("./pages/Register")) },
+      { path: "/pricing", lazy: page(() => import("./pages/Pricing")) },
+      { path: "/trust", lazy: page(() => import("./pages/Trust")) },
+      { path: "/investors", lazy: page(() => import("./pages/Investors")) },
+      { path: "/verify-deck", lazy: page(() => import("./pages/VerifyDeck")) },
+      { path: "/team", lazy: page(() => import("./pages/Team")) },
+      { path: "*", element: <Placeholder eyebrow="Not found" title="This page doesn't exist" summary="Try the home page instead." /> },
     ],
   },
 ]);

@@ -61,7 +61,7 @@
 .bf-field textarea {
   font: 500 1rem var(--font-body);
   color: var(--fg);
-  background: rgba(7, 13, 26, 0.6);
+  background: var(--sunken);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
@@ -120,7 +120,8 @@
   font: 600 1rem var(--font-display);
 }
 .bf-lender-terms {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--accent);
 }
 .bf-lender-blurb {
@@ -139,7 +140,7 @@
   position: relative;
   height: 8px;
   border-radius: 999px;
-  background: rgba(143, 176, 255, 0.12);
+  background: var(--surface-strong);
 }
 .ltv-bar span {
   position: absolute;
@@ -193,7 +194,7 @@
   font-family: var(--font-mono);
 }
 .bf-stages li.is-now {
-  color: var(--blue-300);
+  color: var(--code-fg);
 }
 .bf-stages li.is-now::before {
   content: "◔ ";
@@ -267,7 +268,7 @@
   gap: 8px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
-  background: rgba(143, 176, 255, 0.06);
+  background: var(--surface-strong);
   border: 1px solid var(--line);
   font-size: 0.92rem;
   justify-items: start;
@@ -385,7 +386,7 @@
 }
 .wallet .bid {
   font: 600 var(--step-2) var(--font-mono);
-  color: var(--blue-300);
+  color: var(--code-fg);
 }
 .loan-card.is-action {
   border-left-color: var(--warn);

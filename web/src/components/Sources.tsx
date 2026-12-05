@@ -34,9 +34,9 @@ export function SourceList({ sources }: { sources: Source[] }) {
 
 export function SourcesSection({ sources, note }: { sources: Source[]; note?: string }) {
   return (
-    <section className="band-dark" aria-labelledby="src-h" style={{ paddingBlock: "40px 48px" }}>
-      <div className="container">
-        <h2 id="src-h" className="eyebrow" style={{ marginBottom: 12 }}>Sources</h2>
+    <section className="band-light" aria-labelledby="src-h" style={{ paddingBlock: "8px 48px" }}>
+      <div className="container sources-box">
+        <h2 id="src-h" style={{ fontSize: "0.9rem", marginBottom: 12, color: "var(--muted)" }}>Sources</h2>
         <SourceList sources={sources} />
         {note && <p className="muted" style={{ fontSize: "0.8rem", marginTop: 12 }}>{note}</p>}
       </div>

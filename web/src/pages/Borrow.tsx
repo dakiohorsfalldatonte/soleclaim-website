@@ -356,7 +356,7 @@ export default function Borrow() {
                     <label key={l.id} className={`bf-lender${form.lender === l.id ? " is-on" : ""}${status && !connected ? " is-off" : ""}`}>
                       <input type="radio" name="lender" value={l.id} checked={form.lender === l.id} onChange={() => set("lender", l.id)} />
                       <span className="bf-lender-name">{l.name}</span>
-                      <span className="bf-lender-terms mono">Up to {pct(l.maxLtv)} LTV · {l.ratePct}% a year</span>
+                      <span className="bf-lender-terms">Up to {pct(l.maxLtv)} LTV · {l.ratePct}% a year</span>
                       <span className="bf-lender-blurb">{status && !connected ? "Not connected right now." : l.blurb}</span>
                     </label>
                   );

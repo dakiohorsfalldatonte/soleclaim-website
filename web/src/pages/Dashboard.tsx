@@ -203,7 +203,7 @@ function Login({ onIn }: { onIn: (key: string) => void }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <section className="section band-dark">
+    <section className="section theme-night">
       <div className="container">
         <form
           className="glass dash-login"
@@ -371,7 +371,7 @@ export default function Dashboard() {
   const acting = lenderById(view);
 
   return (
-    <div className={`dash band-dark${acting ? " is-single" : ""}`} ref={root}>
+    <div className={`dash theme-night${acting ? " is-single" : ""}`} ref={root}>
       <header className="dash-top">
         <div className="dash-title">
           <span className="eyebrow"><span className="live-dot" aria-hidden /> Live · {networkLabel}</span>
