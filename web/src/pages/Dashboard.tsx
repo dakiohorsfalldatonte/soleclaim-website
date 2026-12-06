@@ -214,7 +214,27 @@ function Spotlight({ note, now }: { note?: Note; now: number }) {
         </p>
         {note.detail && <p className="spot-detail">{note.detail}</p>}
       </div>
-      <span className="spot-who mono">{borrowerId(loan.borrower)}<br />{loan.title}</span>
+      <span className="spot-who mono">
+        {borrowerId(loan.borrower)}
+        <br />
+        {loan.title}
+        {loan.txHash && (
+          <>
+            <br />
+            {explorer.tx(loan.txHash) ? (
+              <a href={explorer.tx(loan.txHash)} target="_blank" rel="noreferrer">tx {shortHex(loan.txHash, 6, 4)} ↗</a>
+            ) : (
+              <>tx {shortHex(loan.txHash, 6, 4)}</>
+            )}
+          </>
+        )}
+        {loan.block && (
+          <>
+            <br />
+            block #{Number(loan.block).toLocaleString("en-GB")}
+          </>
+        )}
+      </span>
     </section>
   );
 }

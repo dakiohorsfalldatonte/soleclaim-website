@@ -16,15 +16,94 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type Form = ReturnType<typeof suggestApplication> & { lender: string };
 type Stage = "idle" | "sign" | "send" | "chain";
 
-function TxLink({ hash, label = "View transaction" }: { hash?: string; label?: string }) {
-  if (!hash) return null;
-  const url = explorer.tx(hash);
-  return url ? (
-    <a className="mono" href={url} target="_blank" rel="noreferrer">
-      {label} ↗
-    </a>
-  ) : (
-    <span className="mono muted">{shortHex(hash, 8, 6)}</span>
+/** "What went on the blockchain": what was hashed, the transaction and its block, with Etherscan links. */
+function ChainReceipt({ loan, lenderAddress }: { loan: Loan; lenderAddress?: string }) {
+  const [copied, setCopied] = useState("");
+  if (!loan.txHash) return null;
+  const blocked = loan.status === "blocked";
+  const pending = loan.status === "sending" || loan.status === "pending" || loan.status === "ready";
+  const txUrl = explorer.tx(loan.txHash);
+  const copy = (v: string) => {
+    navigator.clipboard?.writeText(v).then(() => {
+      setCopied(v);
+      setTimeout(() => setCopied(""), 1500);
+    });
+  };
+  const Hash = ({ v, href }: { v: string; href?: string }) => (
+    <span className="rc-hash">
+      {href ? (
+        <a className="mono" href={href} target="_blank" rel="noreferrer" title={v}>
+          {shortHex(v, 10, 8)} ↗
+        </a>
+      ) : (
+        <span className="mono" title={v}>{shortHex(v, 10, 8)}</span>
+      )}
+      <button type="button" className="rc-copy" onClick={() => copy(v)} aria-label="Copy">
+        {copied === v ? "Copied" : "Copy"}
+      </button>
+    </span>
+  );
+  return (
+    <section className="receipt" aria-label="On the blockchain">
+      <header className="rc-head">
+        <span className="rc-chain"><span className="rc-dot" aria-hidden /> On the blockchain · {networkLabel}</span>
+        {pending ? <span className="muted small"><span className="spin" aria-hidden /> Waiting for a block…</span> : loan.block && <span className="muted small">Block #{Number(loan.block).toLocaleString("en-GB")}</span>}
+      </header>
+
+      <div className="rc-hashed">
+        <span className="rc-in mono">{loan.title} · {loan.chargeDate}{loan.rank > 1 ? ` · charge ${loan.rank}` : ""}</span>
+        <span className="rc-arrow" aria-hidden>→ hashed →</span>
+        <span className="rc-out mono" title={loan.fingerprint}>{shortHex(loan.fingerprint, 8, 6)}</span>
+      </div>
+      <p className="rc-note">
+        Only this fingerprint went on-chain. Your company name, address and figures did not: they stay with the lender.
+      </p>
+
+      <dl className="rc-rows">
+        <dt>Fingerprint</dt>
+        <dd><Hash v={loan.fingerprint} /></dd>
+        <dt>Transaction</dt>
+        <dd><Hash v={loan.txHash} href={txUrl} /></dd>
+        {loan.block && (
+          <>
+            <dt>Block</dt>
+            <dd>
+              {explorer.block(BigInt(loan.block)) ? (
+                <a className="mono" href={explorer.block(BigInt(loan.block))} target="_blank" rel="noreferrer">#{Number(loan.block).toLocaleString("en-GB")} ↗</a>
+              ) : (
+                <span className="mono">#{Number(loan.block).toLocaleString("en-GB")}</span>
+              )}
+            </dd>
+          </>
+        )}
+        <dt>Your public ID</dt>
+        <dd><Hash v={loan.borrower} href={explorer.address(loan.borrower)} /></dd>
+        {lenderAddress && (
+          <>
+            <dt>Lender</dt>
+            <dd><Hash v={lenderAddress} href={explorer.address(lenderAddress)} /></dd>
+          </>
+        )}
+        {loan.release?.txHash && (
+          <>
+            <dt>Release</dt>
+            <dd><Hash v={loan.release.txHash} href={explorer.tx(loan.release.txHash)} /></dd>
+          </>
+        )}
+      </dl>
+
+      {txUrl && (
+        <a className="btn btn-ghost btn-sm rc-open" href={`${txUrl}#eventlog`} target="_blank" rel="noreferrer" data-guide="etherscan">
+          See it on Etherscan <span aria-hidden>↗</span>
+        </a>
+      )}
+      {txUrl && (
+        <p className="rc-note">
+          On Etherscan, open <b>Logs</b>: the <span className="mono">{blocked ? "DoublePledgeAttempt" : "Pledged"}</span> event carries this
+          fingerprint{blocked ? ", so the attempt is on the public record for good" : ""}.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -213,13 +292,21 @@ function LoanCard({
 
       {err && <p className="loan-err" role="alert">{err}</p>}
 
+      {loan.txHash &&
+        (latest ? (
+          <ChainReceipt loan={loan} lenderAddress={lenderAddress(loan.lender)} />
+        ) : (
+          <details className="rc-fold">
+            <summary>On the blockchain: fingerprint, transaction, Etherscan</summary>
+            <ChainReceipt loan={loan} lenderAddress={lenderAddress(loan.lender)} />
+          </details>
+        ))}
+
       <footer className="loan-foot mono">
         <span>{loan.title}{loan.rank > 1 ? ` · charge ${loan.rank}` : ""}</span>
         <span>{loan.chargeDate}</span>
         <span>Value {gbp(loan.value)}</span>
         <span>LTV {pct(loan.ltv)}</span>
-        <TxLink hash={loan.txHash} />
-        {loan.release?.txHash && <TxLink hash={loan.release.txHash} label="Release tx" />}
       </footer>
     </article>
   );
