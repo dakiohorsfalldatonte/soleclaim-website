@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Mark, Wordmark } from "./Mark";
 import { ThemeToggle } from "./ThemeToggle";
+import { Welcome } from "./Welcome";
 import { contractAddress, explorer, isLocal, shortHex } from "../lib/net";
 import { VERIFIED_SOURCE } from "../config";
 
@@ -36,7 +37,7 @@ function Header() {
           ))}
         </nav>
         <ThemeToggle />
-        <Link to="/borrow" className="btn btn-primary btn-sm header-cta">
+        <Link to="/borrow?guide=1" className="btn btn-primary btn-sm header-cta">
           Try it yourself
         </Link>
         <button className="menu-btn" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
@@ -158,6 +159,7 @@ export function Layout() {
         </Suspense>
       </main>
       <Footer />
+      <Welcome />
     </>
   );
 }

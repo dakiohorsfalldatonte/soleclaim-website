@@ -392,3 +392,182 @@
   border-left-color: var(--warn);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent);
 }
+
+/* ---------- Guided demo: a coach in the corner (a sheet on phones) ---------- */
+.guide {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  width: min(380px, calc(100vw - 32px));
+  padding: 16px 18px 14px;
+  background: var(--surface-strong, var(--surface));
+  animation: guide-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.guide::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  right: 22px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tone, var(--accent));
+  transition: background 0.3s;
+}
+.guide.tone-ok { --tone: var(--ok); }
+.guide.tone-bad { --tone: var(--bad); }
+.guide.tone-wait { --tone: var(--warn); }
+@keyframes guide-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+.guide-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.guide-steps {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+.guide-steps li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--faint);
+  flex: 1;
+}
+.guide-steps li span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-size: 0.66rem;
+  flex: none;
+}
+.guide-steps li.is-done { color: var(--ok); }
+.guide-steps li.is-done span { background: var(--ok); border-color: var(--ok); color: #fff; }
+.guide-steps li.is-now { color: var(--fg); }
+.guide-steps li.is-now span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.guide-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+.guide-x:hover { color: var(--fg); border-color: var(--line-strong); }
+.guide-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide.tone-wait .guide-title .spin { color: var(--warn); }
+.guide-body {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.guide-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-spacer { flex: 1; }
+.guide-skip {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--faint);
+  cursor: pointer;
+  text-decoration: none;
+}
+.guide-skip:hover { color: var(--link); text-decoration: underline; }
+
+.guide-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+}
+.guide-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent);
+  animation: guide-dot 1.8s ease-out infinite;
+  display: inline-block;
+}
+@keyframes guide-dot {
+  0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+  100% { box-shadow: 0 0 0 9px rgba(59, 130, 246, 0); }
+}
+.guide-restart { margin-top: 14px; gap: 8px; }
+
+/* The button the guide is pointing at. */
+.guide-pulse {
+  position: relative;
+  z-index: 1;
+  animation: guide-ring 1.6s ease-out infinite;
+}
+@keyframes guide-ring {
+  0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
+  70% { box-shadow: 0 0 0 12px rgba(59, 130, 246, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+.try.guide-pulse { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .guide {
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    border-radius: 18px 18px 0 0;
+    padding: 14px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .guide-steps li { font-size: 0; gap: 0; flex: none; }
+  .guide-steps li::after { content: ""; width: 14px; height: 1.5px; background: var(--line); margin: 0 4px; }
+  .guide-steps li:last-child::after { display: none; }
+  .guide-steps li.is-now { font-size: 0.72rem; gap: 5px; }
+  .guide-steps li.is-now::after { margin-left: 8px; }
+  .guide-pill { right: 12px; bottom: 12px; }
+  /* Room under the page so the sheet never hides the last button. */
+  .borrow-body { padding-bottom: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide, .guide-pulse, .guide-pill-dot { animation: none; }
+}

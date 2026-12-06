@@ -5,7 +5,12 @@
   display: grid;
   gap: clamp(14px, 1.6vw, 22px);
   align-content: start;
-  background: radial-gradient(1200px 500px at 15% -10%, rgba(37, 98, 225, 0.22), transparent 60%), var(--navy-900);
+  color: var(--fg);
+  /* Follows the site's light/dark theme, with the same soft wash of blue as the rest of the site. */
+  background:
+    radial-gradient(1100px 480px at 12% -12%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
+    radial-gradient(900px 420px at 100% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%),
+    var(--page-tint);
 }
 .dash:fullscreen {
   overflow-y: auto;
@@ -31,14 +36,19 @@
   max-width: 760px;
 }
 .dash-title h1 {
-  font: 600 clamp(1.8rem, 1rem + 2.4vw, 3.2rem) / 1.05 var(--font-display);
+  font: 700 clamp(1.8rem, 1rem + 2.4vw, 3.2rem) / 1.05 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.dash-title .eyebrow {
+  display: inline-flex;
+  align-items: center;
 }
 .live-dot {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--sealed-on-dark);
+  background: var(--ok);
   margin-right: 6px;
   box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
   animation: live 1.8s infinite;
@@ -56,17 +66,24 @@
   gap: 16px;
   align-items: center;
   padding: 14px 18px 14px 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 .dash-qr > div:last-child {
   display: grid;
   gap: 4px;
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .dash-qr { flex-direction: column; align-items: flex-start; width: 100%; }
 }
 .dash-qr b {
   font: 600 1.3rem var(--font-display);
 }
 .dash-qr .mono {
-  color: var(--blue-300);
+  color: var(--link);
   font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 .qr {
   width: clamp(110px, 9vw, 150px);
@@ -75,6 +92,7 @@
   border-radius: 10px;
   padding: 6px;
   flex: none;
+  box-shadow: 0 0 0 1px var(--line);
 }
 .qr svg {
   width: 100%;
@@ -103,6 +121,7 @@
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 .dash-stats b {
   font: 600 clamp(1.4rem, 0.9rem + 1.5vw, 2.3rem) / 1.1 var(--font-display);
@@ -151,7 +170,8 @@
   border-bottom: 1px solid var(--line);
 }
 .dash-col-head h2 {
-  font: 600 1.35rem var(--font-display);
+  font: 700 1.35rem var(--font-display);
+  letter-spacing: -0.02em;
 }
 .dash-col-stats {
   display: flex;
@@ -177,14 +197,15 @@
   max-height: 64vh;
 }
 .note {
-  --tone: var(--blue-300);
+  --tone: var(--link);
   display: grid;
   gap: 6px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   border-left: 4px solid var(--tone);
-  background: rgba(7, 13, 26, 0.5);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   min-width: 0;
 }
 .note.tone-ok {
@@ -283,7 +304,7 @@
   background: none;
   border: 0;
   padding: 4px 0;
-  color: var(--blue-300);
+  color: var(--link);
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -328,10 +349,16 @@
   color: var(--fg);
   font: 600 0.95rem var(--font-body);
   cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.2s, border-color 0.2s;
+}
+.dash-switch button:hover {
+  border-color: var(--line-strong);
 }
 .dash-switch button.is-on {
-  background: var(--blue-500);
-  border-color: var(--brand);
+  background: var(--blue-600);
+  border-color: var(--blue-600);
+  color: #fff;
 }
 .dash-switch kbd {
   font: 0.7rem var(--font-mono);
@@ -379,3 +406,123 @@
   min-height: 38px;
   padding: 6px 10px;
 }
+
+/* ---------- Projector: join steps and the "Just now" spotlight ---------- */
+.dash-join {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: join;
+  display: grid;
+  gap: 3px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.dash-join li {
+  counter-increment: join;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash-join li::before {
+  content: counter(join);
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--link);
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex: none;
+}
+.spot {
+  --tone: var(--link);
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 26px);
+  margin: 0 0 16px;
+  padding: clamp(14px, 1.4vw, 22px) clamp(16px, 1.8vw, 28px);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 14%, var(--surface)), var(--surface) 70%);
+  box-shadow: var(--shadow);
+  animation: spot-in 0.6s var(--ease, ease-out), spot-glow 3s var(--ease, ease-out);
+}
+.spot.tone-ok { --tone: var(--ok); }
+.spot.tone-info { --tone: var(--link); }
+.spot.tone-bad { --tone: var(--bad); }
+.spot.tone-warn { --tone: var(--warn); }
+@keyframes spot-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.99); }
+}
+@keyframes spot-glow {
+  0%, 35% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 55%, transparent), 0 0 60px -10px var(--tone); }
+  100% { box-shadow: var(--shadow); }
+}
+.spot-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 4vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+  font: 700 clamp(1.3rem, 2vw, 2rem) / 1 var(--font-display);
+  flex: none;
+}
+.spot-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.spot-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.spot-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.spot-kind {
+  font: 600 clamp(1.05rem, 0.7rem + 0.9vw, 1.6rem) / 1.2 var(--font-display);
+  color: var(--tone);
+}
+.spot-time {
+  font-size: 0.8rem;
+  color: var(--faint, var(--muted));
+}
+.spot-title {
+  margin: 0;
+  font-size: clamp(1rem, 0.8rem + 0.6vw, 1.35rem);
+  color: var(--fg);
+}
+.spot-title b { font-variant-numeric: tabular-nums; }
+.spot-detail {
+  margin: 0;
+  font-size: clamp(0.85rem, 0.75rem + 0.3vw, 1.05rem);
+  color: var(--muted);
+}
+.spot-who {
+  text-align: right;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+  flex: none;
+}
+.spot.tone-info:not([aria-label]) { animation: none; }
+@media (max-width: 720px) {
+  .spot-who { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot { animation: none; }
+}
+
+.dash-login-wrap { min-height: 70vh; }

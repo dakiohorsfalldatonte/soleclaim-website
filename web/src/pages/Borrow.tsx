@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { Guide, guideSkip, guideState, setGuideState, startGuide, type Prefill } from "../components/Guide";
 import type { Address } from "viem";
 import { LENDERS, lenderById, type LenderInfo } from "../content/lenders";
 import { acceptOffer, applyForLoan, borrowerAccount, borrowerId, fetchMyLoans, loanAction, suggestApplication, type Loan } from "../lib/borrow";
@@ -123,7 +124,7 @@ function LoanCard({
               the equity left. Sign to accept: {lender?.short}'s system then uploads the charge to {networkLabel} straight away.
             </p>
           )}
-          <button className="btn btn-primary" disabled={busy} onClick={accept}>
+          <button className="btn btn-primary" data-guide="accept" disabled={busy} onClick={accept}>
             Sign and accept
           </button>
           <p className="muted small">Your signature lets {lender?.short} register this one charge. Only your phone can give it.</p>
@@ -233,13 +234,31 @@ export default function Borrow() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const resultsRef = useRef<HTMLDivElement>(null);
   const me = useMemo(() => borrowerAccount().address, []);
+  const [prefill, setPrefill] = useState<Prefill>(null);
+  // The guided demo: opened by ?guide=1 (the home page and the dashboard's QR code), on a first visit,
+  // or after "Guided demo" is tapped; it stays on across reloads until finished or skipped.
+  const [params, setParams] = useSearchParams();
+  const [guideOn, setGuideOn] = useState(() => params.get("guide") === "1" || guideState() === "on" || guideState() === "");
+  const [skip, setSkip] = useState<string[]>(() => (params.get("guide") === "1" || guideState() === "" ? [] : guideSkip()));
 
   useEffect(() => {
     document.title = "Borrow · SoleClaim demo";
     getStatus()
       .then(setStatus)
       .catch(() => setStatusErr("The demo lenders couldn't be reached."));
-    fetchMyLoans().then(setLoans).catch(() => undefined);
+    const fresh = params.get("guide") === "1" || guideState() === "";
+    fetchMyLoans()
+      .then((ls) => {
+        setLoans(ls);
+        // A guide started on this visit begins at step 1, whatever this phone did before.
+        if (fresh) {
+          startGuide(ls.map((l) => l.id));
+          setSkip(ls.map((l) => l.id));
+        }
+      })
+      .catch(() => fresh && startGuide([]));
+    if (params.get("guide")) setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Keep open applications up to date (the lenders' answers, the chain, the team's decisions).
@@ -282,6 +301,7 @@ export default function Borrow() {
     const address = lenderAddress(form.lender);
     if (!address) return;
     setError("");
+    setPrefill(null);
     try {
       setStage("sign");
       await new Promise((r) => setTimeout(r, 250));
@@ -304,6 +324,7 @@ export default function Borrow() {
   const tryFraud = () => {
     if (!last || !other) return;
     setForm({ ...form, company: last.company, property: last.property, title: last.title, chargeDate: last.chargeDate, value: last.value, amount: Math.min(last.amount, Math.floor(last.value * other.maxLtv / 5000) * 5000), lender: other.id });
+    setPrefill("fraud");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   // Equity left on that property: its value minus everything still sealed on the title.
@@ -313,6 +334,22 @@ export default function Borrow() {
   const trySecond = () => {
     if (!last || !other) return;
     setForm({ ...form, company: last.company, property: last.property, title: last.title, chargeDate: last.chargeDate, value: last.value, amount: equityAmount, lender: other.id });
+    setPrefill("second");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // The guide's "Lower my loan": 90% of the lender's limit, in round thousands.
+  const fixLtv = () => set("amount", Math.max(1000, Math.floor((form.value * lender.maxLtv * 0.9) / 5000) * 5000));
+  const newProperty = () => {
+    setPrefill(null);
+    setForm({ ...suggestApplication(), lender: form.lender });
+  };
+  const guideLoans = loans.filter((l) => !skip.includes(l.id));
+  const restartGuide = () => {
+    startGuide(loans.map((l) => l.id));
+    setSkip(loans.map((l) => l.id));
+    setPrefill(null);
+    setGuideOn(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -340,6 +377,11 @@ export default function Borrow() {
               pledge the same property twice.
             </p>
           </div>
+          {!guideOn && (
+            <button className="btn btn-ghost btn-sm guide-restart" onClick={restartGuide}>
+              <span className="guide-pill-dot" aria-hidden /> Guided demo (2 min)
+            </button>
+          )}
           {banner && <p className={`demo-banner tone-${banner.tone}`} role="status">{banner.text}</p>}
         </div>
       </section>
@@ -415,10 +457,10 @@ export default function Borrow() {
             </fieldset>
 
             <div className="bf-submit">
-              <button className="btn btn-primary" type="submit" disabled={!ready || busy || waiting}>
+              <button className="btn btn-primary" data-guide="apply" type="submit" disabled={!ready || busy || waiting}>
                 {busy ? "Sending…" : `Apply for ${gbp(form.amount || 0)} from ${lender.short}`}
               </button>
-              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setForm({ ...suggestApplication(), lender: form.lender })}>
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={newProperty}>
                 New property
               </button>
             </div>
@@ -467,12 +509,12 @@ export default function Borrow() {
             {last && other && (
               <div className="glass try-next">
                 <span className="eyebrow">Try this next</span>
-                <button className="try" onClick={tryFraud}>
+                <button className="try" data-guide="fraud" onClick={tryFraud}>
                   <b>Be the fraudster</b>
                   <span>Pledge {last.title} again to {other.short} for a big loan, as if the first loan didn't exist. Only {gbp(free)} of equity is left.</span>
                 </button>
                 {free >= 2000 && (
-                  <button className="try" onClick={trySecond}>
+                  <button className="try" data-guide="second" onClick={trySecond}>
                     <b>Borrow against the equity left</b>
                     <span>Ask {other.short} for {gbp(equityAmount)} on the same property. It fits, so it's approved as a second charge.</span>
                   </button>
@@ -485,6 +527,24 @@ export default function Borrow() {
           </aside>
         </div>
       </section>
+
+      {guideOn && (
+        <Guide
+          loans={guideLoans}
+          busy={busy}
+          prefill={prefill}
+          lender={lender}
+          canSecond={free >= 2000}
+          onFraud={tryFraud}
+          onSecond={trySecond}
+          onFixLtv={fixLtv}
+          onNew={newProperty}
+          onClose={(why) => {
+            setGuideState(why);
+            setGuideOn(false);
+          }}
+        />
+      )}
     </>
   );
 }

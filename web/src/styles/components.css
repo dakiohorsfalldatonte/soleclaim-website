@@ -1218,3 +1218,63 @@ a.feature:hover {
   flex: none;
   filter: var(--mark-glow, none);
 }
+
+/* ---------- First-visit card: "Try SoleClaim in 2 minutes" ---------- */
+.welcome {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 60;
+  width: min(360px, calc(100vw - 32px));
+  padding: 18px 18px 16px;
+  background: var(--surface-strong, var(--surface));
+  animation: welcome-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.welcome::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  right: 22px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
+@keyframes welcome-in {
+  from { opacity: 0; transform: translateY(16px); }
+}
+.welcome-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.welcome-x:hover { color: var(--fg); background: var(--soft-fill, transparent); }
+.welcome-title { margin: 4px 0 6px; font-weight: 700; font-size: 1.08rem; color: var(--fg); }
+.welcome-body { margin: 0 0 14px; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+.welcome-actions { display: flex; align-items: center; gap: 14px; }
+.welcome-later {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--faint);
+  cursor: pointer;
+}
+.welcome-later:hover { color: var(--link); }
+@media (max-width: 640px) {
+  .welcome { left: 0; right: 0; bottom: 0; width: auto; border-radius: 18px 18px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome { animation: none; }
+}

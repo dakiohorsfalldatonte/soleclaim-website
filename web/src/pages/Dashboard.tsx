@@ -188,6 +188,37 @@ function NoteCard(props: { note: Note; now: number; fresh: boolean; onAct: (acti
   );
 }
 
+/** "Just now": the latest application and what the lenders' systems decided, big enough to read from the back of the room. */
+function Spotlight({ note, now }: { note?: Note; now: number }) {
+  if (!note)
+    return (
+      <section className="spot tone-info" aria-live="polite">
+        <span className="spot-kind">Waiting for the first application</span>
+        <p className="spot-title">Scan the QR code and borrow: your application appears here, and the lenders decide automatically.</p>
+      </section>
+    );
+  const { loan } = note;
+  const lender = lenderById(loan.lender);
+  const icon = note.tone === "ok" ? "✓" : note.tone === "bad" ? "✕" : note.tone === "warn" ? "!" : "…";
+  return (
+    <section key={`${note.key}:${note.at}`} className={`spot tone-${note.tone}`} aria-live="polite" aria-label="Latest decision">
+      <span className="spot-icon" aria-hidden>{icon}</span>
+      <div className="spot-main">
+        <div className="spot-top">
+          <span className="spot-label">Just now</span>
+          <span className="spot-kind">{note.kind}</span>
+          <span className="spot-time">{ago(note.at, now)}</span>
+        </div>
+        <p className="spot-title">
+          {loan.company} asked {lender?.name ?? loan.lender} for <b>{gbp(loan.amount)}</b>
+        </p>
+        {note.detail && <p className="spot-detail">{note.detail}</p>}
+      </div>
+      <span className="spot-who mono">{borrowerId(loan.borrower)}<br />{loan.title}</span>
+    </section>
+  );
+}
+
 function Qr({ url }: { url: string }) {
   const [svg, setSvg] = useState("");
   useEffect(() => {
@@ -203,7 +234,7 @@ function Login({ onIn }: { onIn: (key: string) => void }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <section className="section theme-night">
+    <section className="section band-dark dash-login-wrap">
       <div className="container">
         <form
           className="glass dash-login"
@@ -255,7 +286,9 @@ export default function Dashboard() {
   const seen = useRef(new Map<string, number>());
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const root = useRef<HTMLDivElement>(null);
+  // The QR code opens Borrow with the guided demo, so the room can try it with nobody presenting.
   const borrowUrl = `${window.location.origin}/borrow`;
+  const scanUrl = `${borrowUrl}?guide=1`;
 
   const setView = (v: string) => {
     setViewState(v);
@@ -367,11 +400,15 @@ export default function Dashboard() {
       balance: chain?.lenders?.find((x) => x.id === l.id)?.balanceEth,
     };
   };
+  // The newest decision in view, shown big for the projector.
+  const latest = notes
+    .filter((n) => n.role === "applicant" && !n.loan.hidden && (view === "all" || n.lender === view || n.loan.holder === view))
+    .sort((a, b) => b.at - a.at)[0];
   const shown = view === "all" ? LENDERS : LENDERS.filter((l) => l.id === view);
   const acting = lenderById(view);
 
   return (
-    <div className={`dash theme-night${acting ? " is-single" : ""}`} ref={root}>
+    <div className={`dash${acting ? " is-single" : ""}`} ref={root}>
       <header className="dash-top">
         <div className="dash-title">
           <span className="eyebrow"><span className="live-dot" aria-hidden /> Live · {networkLabel}</span>
@@ -383,11 +420,15 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="dash-qr glass">
-          <Qr url={borrowUrl} />
+          <Qr url={scanUrl} />
           <div>
-            <b>Borrow now</b>
+            <b>Try it on your phone</b>
             <span className="mono">{borrowUrl.replace(/^https?:\/\//, "")}</span>
-            <span className="muted small">Demo money. Make up a company and a property.</span>
+            <ol className="dash-join">
+              <li>Scan the code</li>
+              <li>Borrow against a made-up property</li>
+              <li>Watch the lenders decide, here</li>
+            </ol>
           </div>
         </div>
       </header>
@@ -413,6 +454,8 @@ export default function Dashboard() {
       </div>
 
       {err && <p className="demo-banner tone-warn dash-err" role="alert">{err}</p>}
+
+      <Spotlight note={latest} now={now} />
 
       <div className="dash-cols" style={{ ["--cols" as string]: shown.length }}>
         {shown.map((l) => {

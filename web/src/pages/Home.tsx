@@ -37,7 +37,7 @@ export default function Home() {
                 blockchain that lets each asset be pledged only once.
               </p>
               <div className="cta-row">
-                <Link to="/borrow" className="btn btn-primary">
+                <Link to="/borrow?guide=1" className="btn btn-primary">
                   Try it yourself <span className="arrow" aria-hidden>→</span>
                 </Link>
                 <Link to="/how-it-works" className="btn btn-ghost">
@@ -263,7 +263,7 @@ export default function Home() {
             <h2>Lenders watch each other's backs, without looking over each other's backs.</h2>
             <p>Pledge a made-up property, then try to pledge it again.</p>
             <div className="cta-row" style={{ justifyContent: "center" }}>
-              <Link to="/borrow" className="btn btn-primary">
+              <Link to="/borrow?guide=1" className="btn btn-primary">
                 Try it yourself <span className="arrow" aria-hidden>→</span>
               </Link>
               <Link to="/register" className="btn btn-ghost">
