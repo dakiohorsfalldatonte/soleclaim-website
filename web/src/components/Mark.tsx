@@ -29,7 +29,7 @@ export function Mark({ size = 32, animated = false, title = "SoleClaim" }: Props
         <path
           d={RING_SHAPE}
           fill="#FFFFFF"
-          strokeWidth={2}
+          strokeWidth={1}
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
           paintOrder="stroke"
