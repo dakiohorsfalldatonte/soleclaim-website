@@ -6,6 +6,7 @@ import "@fontsource/jetbrains-mono/500.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/components.css";
+import "./lib/landing"; // note the landing page before any route changes it
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(

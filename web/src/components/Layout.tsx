@@ -1,10 +1,12 @@
 import { Suspense, useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Mark, Wordmark } from "./Mark";
 import { ThemeToggle } from "./ThemeToggle";
 import { Welcome } from "./Welcome";
+import { SiteTour } from "./SiteTour";
 import { contractAddress, explorer, isLocal, shortHex } from "../lib/net";
 import { VERIFIED_SOURCE } from "../config";
+import { landedOn } from "../lib/landing";
 
 const NAV = [
   { to: "/how-it-works", label: "How it works" },
@@ -147,10 +149,28 @@ function PageEffects() {
   return null;
 }
 
+/** A first-time visitor who arrives on the home page goes straight to the borrow guide (a minute, with a
+    Skip button). Returning visitors, and anyone arriving on another page by a link, are left where they are. */
+function FirstVisit() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    try {
+      const before = ["soleclaim-visited", "soleclaim-guide", "soleclaim-welcome"].some((k) => localStorage.getItem(k));
+      localStorage.setItem("soleclaim-visited", "1");
+      if (before) return;
+    } catch {
+      return;
+    }
+    if (landedOn("/")) navigate("/borrow?guide=1", { replace: true });
+  }, [navigate]);
+  return null;
+}
+
 export function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
+      <FirstVisit />
       <PageEffects />
       <Header />
       <main id="main">
@@ -160,6 +180,7 @@ export function Layout() {
       </main>
       <Footer />
       <Welcome />
+      <SiteTour />
     </>
   );
 }

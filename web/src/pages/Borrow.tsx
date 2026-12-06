@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Guide, guideSkip, guideState, setGuideState, startGuide, type Prefill } from "../components/Guide";
+import { claimLanding, landedOn } from "../lib/landing";
 import type { Address } from "viem";
 import { LENDERS, lenderById, type LenderInfo } from "../content/lenders";
 import { acceptOffer, applyForLoan, borrowerAccount, borrowerId, fetchMyLoans, loanAction, suggestApplication, type Loan } from "../lib/borrow";
@@ -44,7 +45,7 @@ function ChainReceipt({ loan, lenderAddress }: { loan: Loan; lenderAddress?: str
     </span>
   );
   return (
-    <section className="receipt" aria-label="On the blockchain">
+    <section className="receipt" aria-label="On the blockchain" data-guide="receipt">
       <header className="rc-head">
         <span className="rc-chain"><span className="rc-dot" aria-hidden /> On the blockchain · {networkLabel}</span>
         {pending ? <span className="muted small"><span className="spin" aria-hidden /> Waiting for a block…</span> : loan.block && <span className="muted small">Block #{Number(loan.block).toLocaleString("en-GB")}</span>}
@@ -58,6 +59,18 @@ function ChainReceipt({ loan, lenderAddress }: { loan: Loan; lenderAddress?: str
       <p className="rc-note">
         Only this fingerprint went on-chain. Your company name, address and figures did not: they stay with the lender.
       </p>
+
+      {txUrl && (
+        <a className="btn btn-ghost btn-sm rc-open" href={`${txUrl}#eventlog`} target="_blank" rel="noreferrer" data-guide="etherscan">
+          See it on Etherscan <span aria-hidden>↗</span>
+        </a>
+      )}
+      {txUrl && (
+        <p className="rc-note">
+          On Etherscan, open <b>Logs</b>: the <span className="mono">{blocked ? "DoublePledgeAttempt" : "Pledged"}</span> event carries this
+          fingerprint{blocked ? ", so the attempt is on the public record for good" : ""}.
+        </p>
+      )}
 
       <dl className="rc-rows">
         <dt>Fingerprint</dt>
@@ -91,18 +104,6 @@ function ChainReceipt({ loan, lenderAddress }: { loan: Loan; lenderAddress?: str
           </>
         )}
       </dl>
-
-      {txUrl && (
-        <a className="btn btn-ghost btn-sm rc-open" href={`${txUrl}#eventlog`} target="_blank" rel="noreferrer" data-guide="etherscan">
-          See it on Etherscan <span aria-hidden>↗</span>
-        </a>
-      )}
-      {txUrl && (
-        <p className="rc-note">
-          On Etherscan, open <b>Logs</b>: the <span className="mono">{blocked ? "DoublePledgeAttempt" : "Pledged"}</span> event carries this
-          fingerprint{blocked ? ", so the attempt is on the public record for good" : ""}.
-        </p>
-      )}
     </section>
   );
 }
@@ -322,18 +323,25 @@ export default function Borrow() {
   const resultsRef = useRef<HTMLDivElement>(null);
   const me = useMemo(() => borrowerAccount().address, []);
   const [prefill, setPrefill] = useState<Prefill>(null);
-  // The guided demo: opened by ?guide=1 (the home page and the dashboard's QR code), on a first visit,
-  // or after "Guided demo" is tapped; it stays on across reloads until finished or skipped.
+  // The guided demo starts whenever someone arrives on this page (a first visit, a refresh, the QR code
+  // or a ?guide=1 link), even if they skipped it before; Skip ends it. A refresh part-way through keeps
+  // their place. Clicking through to Borrow from another page keeps whatever they chose last.
   const [params, setParams] = useSearchParams();
-  const [guideOn, setGuideOn] = useState(() => params.get("guide") === "1" || guideState() === "on" || guideState() === "");
-  const [skip, setSkip] = useState<string[]>(() => (params.get("guide") === "1" || guideState() === "" ? [] : guideSkip()));
+  const [fresh] = useState(() => {
+    const f = params.get("guide") === "1" || guideState() === "" || (landedOn("/borrow") && guideState() !== "on");
+    // Reset the guide's progress now, before it first reads it (the list of earlier applications follows below).
+    if (f) startGuide([]);
+    return f;
+  });
+  const [guideOn, setGuideOn] = useState(() => fresh || guideState() === "on");
+  const [skip, setSkip] = useState<string[]>(() => (fresh ? [] : guideSkip()));
 
   useEffect(() => {
     document.title = "Borrow · SoleClaim demo";
+    claimLanding();
     getStatus()
       .then(setStatus)
       .catch(() => setStatusErr("The demo lenders couldn't be reached."));
-    const fresh = params.get("guide") === "1" || guideState() === "";
     fetchMyLoans()
       .then((ls) => {
         setLoans(ls);
@@ -466,7 +474,7 @@ export default function Borrow() {
           </div>
           {!guideOn && (
             <button className="btn btn-ghost btn-sm guide-restart" onClick={restartGuide}>
-              <span className="guide-pill-dot" aria-hidden /> Guided demo (2 min)
+              <span className="guide-pill-dot" aria-hidden /> Guided demo (1 min)
             </button>
           )}
           {banner && <p className={`demo-banner tone-${banner.tone}`} role="status">{banner.text}</p>}

@@ -44,6 +44,12 @@ export default function Home() {
                   How it works
                 </Link>
               </div>
+              <Link to="/?tour=1" className="tour-start">
+                <span className="tour-start-icon" aria-hidden>
+                  ▶
+                </span>
+                Take the website tour (2 min)
+              </Link>
               <p className="hero-note">Running live on the Sepolia test network. Fictional companies, no real money.</p>
             </div>
             <PledgeSim />

@@ -1219,7 +1219,7 @@ a.feature:hover {
   filter: var(--mark-glow, none);
 }
 
-/* ---------- First-visit card: "Try SoleClaim in 2 minutes" ---------- */
+/* ---------- First-visit card: "Try SoleClaim in under a minute" ---------- */
 .welcome {
   position: fixed;
   left: 20px;
@@ -1260,7 +1260,7 @@ a.feature:hover {
 .welcome-x:hover { color: var(--fg); background: var(--soft-fill, transparent); }
 .welcome-title { margin: 4px 0 6px; font-weight: 700; font-size: 1.08rem; color: var(--fg); }
 .welcome-body { margin: 0 0 14px; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
-.welcome-actions { display: flex; align-items: center; gap: 14px; }
+.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .welcome-later {
   background: none;
   border: 0;

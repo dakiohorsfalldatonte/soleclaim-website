@@ -1,5 +1,7 @@
-// First visit: a small card offering the two-minute guided demo, so the site explains itself with
-// nobody presenting. Hidden on the Borrow page (the guide is already there) and the team dashboard.
+// First visit on a page other than Home (Home sends first-timers straight to the borrow guide): a small
+// card offering the one-minute guided demo, or the optional website tour, so the
+// site explains itself with nobody presenting. Hidden on the Borrow page (its guide starts by itself) and
+// the team dashboard.
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -41,14 +43,17 @@ export function Welcome() {
         ×
       </button>
       <span className="eyebrow">New here?</span>
-      <p className="welcome-title">Try SoleClaim in 2 minutes</p>
+      <p className="welcome-title">Try SoleClaim in under a minute</p>
       <p className="welcome-body">
-        A guide walks you through it: borrow against a made-up property, try to pledge it twice, and watch the blockchain stop you.
-        No wallet or sign-up needed.
+        A guide walks you through it: borrow against a made-up property, try to pledge it twice, and watch the blockchain stop
+        you. Or take a two-minute tour of the whole website.
       </p>
       <div className="welcome-actions">
-        <Link to="/borrow?guide=1" className="btn btn-primary btn-sm" onClick={remember}>
+        <Link to="/borrow?guide=1" className="btn btn-primary btn-sm" onClick={close}>
           Start the guided demo <span className="arrow" aria-hidden>→</span>
+        </Link>
+        <Link to="/?tour=1" className="btn btn-ghost btn-sm" onClick={close}>
+          Website tour
         </Link>
         <button className="welcome-later" onClick={close}>
           Not now
