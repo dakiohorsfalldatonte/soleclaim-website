@@ -1212,3 +1212,9 @@ a.feature:hover {
 .page-header .aurora {
   opacity: 0.55;
 }
+
+/* Logo: a soft light-blue glow behind it on light pages, so the white ring doesn't vanish into white. */
+.mark {
+  flex: none;
+  filter: var(--mark-glow, none);
+}
