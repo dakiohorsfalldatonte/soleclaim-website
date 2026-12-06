@@ -36,6 +36,13 @@ const STOPS: Stop[] = [
   },
   {
     path: "/",
+    selector: ".video-frame",
+    page: "Home",
+    title: "The story in 60 seconds",
+    body: "Our animation: one building, two lenders, and how SoleClaim stops the second pledge. Press play, with the sound on.",
+  },
+  {
+    path: "/",
     selector: ".cases",
     page: "Home",
     title: "This really happens",

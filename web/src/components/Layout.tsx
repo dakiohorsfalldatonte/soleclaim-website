@@ -6,7 +6,7 @@ import { Welcome } from "./Welcome";
 import { SiteTour } from "./SiteTour";
 import { contractAddress, explorer, isLocal, shortHex } from "../lib/net";
 import { VERIFIED_SOURCE } from "../config";
-import { landedOn } from "../lib/landing";
+import { claimLanding, landedOn } from "../lib/landing";
 
 const NAV = [
   { to: "/how-it-works", label: "How it works" },
@@ -149,19 +149,15 @@ function PageEffects() {
   return null;
 }
 
-/** A first-time visitor who arrives on the home page goes straight to the borrow guide (a minute, with a
-    Skip button). Returning visitors, and anyone arriving on another page by a link, are left where they are. */
-function FirstVisit() {
+/** For the presentation: opening or refreshing the home page goes straight to the borrow guide (a minute,
+    with a Skip button). The home page is still one click away (the logo), and a link to another page, or
+    to the website tour (/?tour=1), opens that page as normal. */
+function StartWithGuide() {
   const navigate = useNavigate();
   useEffect(() => {
-    try {
-      const before = ["soleclaim-visited", "soleclaim-guide", "soleclaim-welcome"].some((k) => localStorage.getItem(k));
-      localStorage.setItem("soleclaim-visited", "1");
-      if (before) return;
-    } catch {
-      return;
-    }
-    if (landedOn("/")) navigate("/borrow?guide=1", { replace: true });
+    if (!landedOn("/") || window.location.search.includes("tour=1")) return;
+    claimLanding(); // once only, however often this runs
+    navigate("/borrow?guide=1", { replace: true });
   }, [navigate]);
   return null;
 }
@@ -170,7 +166,7 @@ export function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
-      <FirstVisit />
+      <StartWithGuide />
       <PageEffects />
       <Header />
       <main id="main">

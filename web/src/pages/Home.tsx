@@ -60,6 +60,23 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---------- The 60-second story (the animation from our pitch) ---------- */}
+      <section className="section band-dark video-band" aria-labelledby="video-h">
+        <div className="container">
+          <div className="section-head center reveal">
+            <span className="eyebrow">SoleClaim in 60 seconds</span>
+            <h2 id="video-h" className="h2">One asset. Two lenders. One shared register.</h2>
+          </div>
+          <div className="video-frame reveal">
+            <video controls playsInline preload="metadata" poster="/media/soleclaim-60s-poster.jpg">
+              <source src="/media/soleclaim-60s.mp4" type="video/mp4" />
+              Your browser can't play this video. <a href="/media/soleclaim-60s.mp4">Download it</a> instead.
+            </video>
+          </div>
+          <p className="video-note">Sound on. Animation made by Group 5 with Higgsfield AI.</p>
+        </div>
+      </section>
+
       {/* ---------- The problem ---------- */}
       <section className="section band-light" aria-labelledby="problem-h">
         <div className="container">

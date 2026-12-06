@@ -1278,3 +1278,32 @@ a.feature:hover {
 @media (prefers-reduced-motion: reduce) {
   .welcome { animation: none; }
 }
+
+/* ---------- Home: the 60-second video ---------- */
+.video-band { padding-top: clamp(24px, 4vw, 48px); }
+.video-frame {
+  max-width: 960px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-note {
+  margin: 14px auto 0;
+  max-width: 960px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .video-frame { border-radius: 12px; }
+}

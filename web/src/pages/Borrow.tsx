@@ -323,12 +323,12 @@ export default function Borrow() {
   const resultsRef = useRef<HTMLDivElement>(null);
   const me = useMemo(() => borrowerAccount().address, []);
   const [prefill, setPrefill] = useState<Prefill>(null);
-  // The guided demo starts whenever someone arrives on this page (a first visit, a refresh, the QR code
-  // or a ?guide=1 link), even if they skipped it before; Skip ends it. A refresh part-way through keeps
-  // their place. Clicking through to Borrow from another page keeps whatever they chose last.
+  // The guided demo starts from step 1 whenever someone arrives on this page (a first visit, a refresh,
+  // the QR code or a ?guide=1 link), even if they skipped or finished it before; Skip ends it. Clicking
+  // through to Borrow from another page keeps whatever they chose last.
   const [params, setParams] = useSearchParams();
   const [fresh] = useState(() => {
-    const f = params.get("guide") === "1" || guideState() === "" || (landedOn("/borrow") && guideState() !== "on");
+    const f = params.get("guide") === "1" || guideState() === "" || landedOn("/borrow");
     // Reset the guide's progress now, before it first reads it (the list of earlier applications follows below).
     if (f) startGuide([]);
     return f;
