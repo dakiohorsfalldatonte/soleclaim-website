@@ -23,12 +23,10 @@ export const VERIFIED_SOURCE =
       }
     : null;
 
-// Public Sepolia RPCs, tried in order. All three allow browser requests (checked 2 Dec 2026).
-export const RPC_URLS = [
-  "https://ethereum-sepolia-rpc.publicnode.com",
-  "https://1rpc.io/sepolia",
-  "https://sepolia.rpc.thirdweb.com",
-];
+// Public Sepolia RPCs. The live numbers ask them all at once; signing pages try them in order.
+// Both allow browser requests and batched calls (checked 7 Dec 2026: publicnode ~60 ms, thirdweb ~1 s).
+// 1rpc.io was dropped: it hung for 9 s or rejected batched calls.
+export const RPC_URLS = ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.rpc.thirdweb.com"];
 
 // Demo-only fingerprint key (kept with the lender list so the relayer can share it).
 export { DEMO_FINGERPRINT_KEY } from "./content/lenders";

@@ -18,28 +18,31 @@ export function shortHex(h: string, head = 6, tail = 4) {
 
 const rpcUrls = () => (isLocal ? [`${window.location.origin}/rpc`] : RPC_URLS);
 
-/** One JSON-RPC batch, trying each public RPC in turn. */
+/** One JSON-RPC batch sent to every public RPC at once: the first good answer wins and the rest
+ *  are cancelled, so one slow or broken server never holds the page up. */
 async function rpcBatch(calls: { method: string; params: unknown[] }[]): Promise<unknown[]> {
-  let last: unknown;
-  for (const url of rpcUrls()) {
+  const body = JSON.stringify(calls.map((c, id) => ({ jsonrpc: "2.0", id, ...c })));
+  const ctrls: AbortController[] = [];
+  const ask = async (url: string) => {
+    const ctrl = new AbortController();
+    ctrls.push(ctrl);
+    const t = setTimeout(() => ctrl.abort(), 6000);
     try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 8000);
-      const r = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(calls.map((c, id) => ({ jsonrpc: "2.0", id, ...c }))),
-        signal: ctrl.signal,
-      });
-      clearTimeout(t);
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, signal: ctrl.signal });
       const out = (await r.json()) as { id: number; result?: unknown; error?: unknown }[];
-      if (!Array.isArray(out) || out.some((o) => o.error || o.result === undefined)) throw new Error("bad rpc reply");
+      if (!Array.isArray(out) || out.length !== calls.length || out.some((o) => o.error || o.result === undefined)) throw new Error("bad rpc reply");
       return out.sort((a, b) => a.id - b.id).map((o) => o.result);
-    } catch (e) {
-      last = e;
+    } finally {
+      clearTimeout(t);
     }
+  };
+  try {
+    return await Promise.any(rpcUrls().map(ask));
+  } catch (e) {
+    throw e instanceof AggregateError ? e.errors[0] : e;
+  } finally {
+    ctrls.forEach((c) => c.abort());
   }
-  throw last;
 }
 
 export type RegisterSnapshot = { block: bigint; blockTime: number; sealed: bigint; attempts: bigint; released: bigint };
