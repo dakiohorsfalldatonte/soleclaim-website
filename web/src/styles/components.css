@@ -1050,7 +1050,8 @@ a.feature:hover {
   display: grid;
   justify-items: center;
   gap: 20px;
-  background: linear-gradient(135deg, var(--blue-600), var(--blue-500) 55%, #3b8cf0);
+  background: var(--cta-bg);
+  border: 1px solid var(--cta-line);
   color: #fff;
 }
 .cta-panel::before {
@@ -1068,12 +1069,12 @@ a.feature:hover {
   text-wrap: balance;
 }
 .cta-panel p {
-  color: var(--surface);
+  color: rgba(255, 255, 255, 0.85);
   font-size: var(--step-1);
 }
 .cta-panel .btn-primary {
   background: #fff;
-  color: var(--link);
+  color: var(--blue-600);
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.4);
 }
 .cta-panel .btn-ghost {

@@ -98,10 +98,58 @@
   --badge-bg: #fdf6e9;
   --badge-line: #f3e2c0;
   --lens-glass: rgba(244, 248, 255, 0.45);
+  --cta-bg: linear-gradient(135deg, var(--blue-600), var(--blue-500) 55%, #3b8cf0);
+  --cta-line: transparent;
   color-scheme: light;
 }
 
-:root[data-theme="dark"],
+/* Dark: a neutral graphite, not navy. Depth comes from steps of lightness (page < band < card
+   < raised), a faint top highlight on raised things, and blue used only for actions and glow,
+   the same way light mode uses white cards on pale panels. */
+:root[data-theme="dark"] {
+  --page: #0a0b0f;
+  --page-tint: #0f1116;
+  --bg: var(--page);
+  --surface: #16181e;
+  --surface-strong: #1c1f26;
+  --fg: #eceef2;
+  --muted: #a3a9b5;
+  --faint: #7c828e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --accent: #6b9bff;
+  --link: #8fb0ff;
+  --brand: #5b8ef7;
+  --ok: #3dd68c;
+  --bad: #f2605a;
+  --warn: #f2b451;
+  --sunken: #0d0e12;
+  --code-fg: #a9c1ff;
+  --tint: rgba(91, 142, 247, 0.12);
+  --tint-line: rgba(91, 142, 247, 0.26);
+  --chip: rgba(255, 255, 255, 0.06);
+  --soft-fill: rgba(255, 255, 255, 0.035);
+  --header-bg: rgba(10, 11, 15, 0.72);
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-ring: rgba(0, 0, 0, 0.45);
+  --stage-bg: radial-gradient(110% 90% at 0% 0%, rgba(59, 110, 235, 0.24), transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, rgba(34, 170, 220, 0.12), transparent 60%), #111318;
+  --stripe-a: #17191f;
+  --stripe-b: #1d2027;
+  --aurora-a: rgba(59, 110, 235, 0.3);
+  --aurora-b: rgba(34, 170, 220, 0.13);
+  --badge-bg: rgba(242, 180, 81, 0.1);
+  --badge-line: rgba(242, 180, 81, 0.26);
+  --lens-glass: rgba(16, 18, 23, 0.6);
+  --cta-bg: linear-gradient(135deg, #16348f, #1d4cc4 55%, #2363c9);
+  --cta-line: rgba(143, 176, 255, 0.22);
+  --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 70px -30px rgba(0, 0, 0, 0.85);
+  color-scheme: dark;
+}
+
+/* The team dashboard's own navy theme (dark in both modes, for the big screen). */
 .theme-night {
   --page: #090e1a;
   --page-tint: #0c1323;
