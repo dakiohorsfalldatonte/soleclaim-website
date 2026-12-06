@@ -98,6 +98,20 @@ export async function lenderStatus() {
   );
 }
 
+/** Error text with every URL removed: a private RPC URL (e.g. Alchemy) carries its API key, and
+ *  library errors quote the URL they failed on. Anything sent back to a browser goes through this. */
+export const scrub = (s: string) => s.replace(/https?:\/\/[^\s"'<>]+/g, "[rpc]");
+
+/** Which RPC the server uses, by provider name only (never the URL, which may hold a key). */
+function rpcProvider(url: string) {
+  try {
+    const h = new URL(url).hostname;
+    return h.includes("alchemy") ? "alchemy" : h.includes("infura") ? "infura" : h.includes("publicnode") ? "publicnode" : h === "127.0.0.1" ? "local" : "custom";
+  } catch {
+    return "custom";
+  }
+}
+
 export async function status() {
   const c = config();
   if (!c.ok) return json({ configured: false, chainId: c.chain.id });
@@ -105,9 +119,9 @@ export async function status() {
     const lenders = await lenderStatus();
     const cast = lenders.filter((l) => CAST.includes(l.id));
     const ready = cast.length === CAST.length && cast.every((l) => l.approved && l.funded);
-    return json({ configured: true, ready, chainId: c.chain.id, contract: c.contract, lenders, storage: store()?.kind ?? "none" });
+    return json({ configured: true, ready, chainId: c.chain.id, contract: c.contract, rpc: rpcProvider(c.rpc), lenders, storage: store()?.kind ?? "none" });
   } catch (e) {
-    return json({ configured: true, ready: false, error: "Could not reach the chain", detail: String(e).slice(0, 200) }, 503);
+    return json({ configured: true, ready: false, error: "Could not reach the chain", detail: scrub(String(e)).slice(0, 200) }, 503);
   }
 }
 
@@ -159,7 +173,7 @@ async function feeOverrides(publicClient: Clients["publicClient"]) {
 }
 
 export function revertReason(e: unknown) {
-  const msg = String((e as any)?.shortMessage ?? e);
+  const msg = scrub(String((e as any)?.shortMessage ?? e));
   const known = ["NotAMember", "NoConsent", "ConsentExpired", "RegistrationsPaused", "EmptyFingerprint", "NotPledged", "NotHoldingLender"];
   return known.find((k) => msg.includes(k)) ?? msg.slice(0, 160);
 }

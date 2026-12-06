@@ -21,7 +21,7 @@ import { isAddress, isHex, parseEventLogs, verifyMessage, type Address, type Hex
 import { registryAbi } from "../../src/lib/abi.js";
 import { DEMO_FINGERPRINT_KEY, LENDERS, lenderById, type LenderInfo } from "../../src/content/lenders.js";
 import { borrowerId, type Loan } from "../../src/content/loan-types.js";
-import { clients, config, consentMatches, fail, json, revertReason, sendAsLender, type Clients } from "./relayer.js";
+import { clients, config, consentMatches, fail, json, revertReason, scrub, sendAsLender, type Clients } from "./relayer.js";
 import { store, type Store } from "./store.js";
 
 export type { Loan };
@@ -499,7 +499,7 @@ export async function loanEndpoint(request: Request) {
     if (body.action === "apply") return await apply(s, body);
     return await borrowerAction(s, body);
   } catch (e) {
-    return fail(500, `Something went wrong: ${String((e as Error)?.message ?? e).slice(0, 160)}`);
+    return fail(500, `Something went wrong: ${scrub(String((e as Error)?.message ?? e)).slice(0, 160)}`);
   }
 }
 
@@ -565,6 +565,6 @@ export async function teamEndpoint(request: Request) {
   try {
     return await teamAction(s, body);
   } catch (e) {
-    return fail(500, `Something went wrong: ${String((e as Error)?.message ?? e).slice(0, 160)}`);
+    return fail(500, `Something went wrong: ${scrub(String((e as Error)?.message ?? e)).slice(0, 160)}`);
   }
 }
