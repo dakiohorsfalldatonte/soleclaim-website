@@ -3,25 +3,36 @@
 
 const S_PATH = "M 811 340.5 H 601 A 87.875 87.875 0 0 0 601 516.25 H 735.5 A 87.875 87.875 0 0 1 735.5 692 H 525.5";
 const RING_PATH = "M 996.30 227.58 A 437 437 0 1 0 1004.71 794.55";
-// Outer edge of the ring (radius 458, same cut angles as the ring: -41.3 and +39.6 degrees).
-const RING_EDGE = "M 1012.08 213.72 A 458 458 0 1 0 1020.90 807.94";
+// The same white C ring as a closed shape (radius 417 to 457, same cut angles), so it can carry a border.
+const RING_SHAPE = "M 1011.33 214.38 A 457 457 0 1 0 1020.12 807.30 L 989.30 781.81 A 417 417 0 1 1 981.28 240.78 Z";
 
 type Props = { size?: number; animated?: boolean; title?: string };
 
 export function Mark({ size = 32, animated = false, title = "SoleClaim" }: Props) {
   return (
-    <svg className={animated ? "mark-anim" : "mark"} width={size} height={size} viewBox="205 53 926 926" role="img" aria-label={title}>
+    <svg
+      className={animated ? "mark-anim" : "mark"}
+      width={size}
+      height={size}
+      viewBox="211 59 914 914"
+      role="img"
+      aria-label={title}
+      style={{ overflow: "visible" }}
+    >
       <circle className="disc" cx="668" cy="516" r="417.5" fill="#2562E1" />
-      <path className="ring" d={RING_PATH} pathLength={1} fill="none" stroke="#FFFFFF" strokeWidth="40" strokeLinecap="butt" />
-      {/* A crisp 1px dark line just outside the white ring, so the ring stays visible on light
-          pages; transparent on dark ones (--mark-edge). Outer edge only, so the white keeps its width. */}
-      {!animated && (
+      {animated ? (
+        <path className="ring" d={RING_PATH} pathLength={1} fill="none" stroke="#FFFFFF" strokeWidth="40" strokeLinecap="butt" />
+      ) : (
+        // The white C with a thin black border all round it, so it doesn't merge into a white page.
+        // paint-order puts the border under the white, so only the outer 1px shows and the C keeps
+        // its full width. Dark mode sets --mark-edge to transparent: the logo is then exactly the original.
         <path
-          d={RING_EDGE}
-          fill="none"
-          strokeWidth={1}
+          d={RING_SHAPE}
+          fill="#FFFFFF"
+          strokeWidth={2}
+          strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
-          strokeLinecap="round"
+          paintOrder="stroke"
           style={{ stroke: "var(--mark-edge, transparent)" }}
         />
       )}

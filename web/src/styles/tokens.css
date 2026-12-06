@@ -100,7 +100,7 @@
   --lens-glass: rgba(244, 248, 255, 0.45);
   --cta-bg: linear-gradient(135deg, var(--blue-600), var(--blue-500) 55%, #3b8cf0);
   --cta-line: transparent;
-  --mark-edge: rgba(12, 21, 38, 0.85);
+  --mark-edge: #0c1526;
   color-scheme: light;
 }
 
